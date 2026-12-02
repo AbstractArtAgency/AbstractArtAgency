@@ -1,47 +1,107 @@
 {
   "brand/cta-bg": {
     "pathname": "brand/cta-bg.webp",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/cta-bg.webp",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/cta-bg.__media-e3991718c1a0113d6ea17a397f1095c383415c80e709694e490a8b51a15057c9-419da02f-6129-4fec-8e82-48839840f100.webp",
     "contentType": "image/webp"
   },
   "brand/gradient-orange": {
     "pathname": "brand/gradient-orange.webp",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-orange.webp",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-orange.__media-5c1b9df6f8ba4f5be70b88b9760d2ec576377d91b510f09daa9b0f351e3099b6-2187544b-43f0-4238-8ae9-f230b373ff8d.webp",
     "contentType": "image/webp"
   },
   "brand/gradient-red": {
     "pathname": "brand/gradient-red.webp",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-red.webp",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-red.__media-063fc6d2c27da258507436095e2dca35484dabe16c53f44e35208ed1071612f4-485969a1-4048-41ea-beeb-e2560eaa8617.webp",
     "contentType": "image/webp"
   },
   "brand/gradient-wine": {
     "pathname": "brand/gradient-wine.webp",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-wine.webp",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-wine.__media-9da65a6340da1116607d37528f08ec31d49ec82299f431e13c2904ed3cb28614-49217617-05a3-40cf-a05e-3dc67a1d426e.webp",
     "contentType": "image/webp"
   },
   "brand/hero-bg": {
     "pathname": "brand/hero-bg.webp",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/hero-bg.webp",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/hero-bg.__media-9d2e7f3a2ebf3fd6149671a19360101dc0bd1ddffec767628227804a7058cadc-b8d7b938-be59-4fb9-b1b3-3dfa7e1e0607.webp",
     "contentType": "image/webp"
   },
   "brand/paper-grain": {
     "pathname": "brand/paper-grain.png",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/paper-grain.png",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/paper-grain.__media-f98920f7225a927356963673b8a60f7e67757c5a78777f7eb185bc9d7f9633fd-ec382850-bf5e-4ea3-aaa1-01f2a6b5c393.png",
     "contentType": "image/png"
+  },
+  "featured/branding": {
+    "pathname": "featured/branding.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/featured/branding.__media-8abf57b58238f27d0f5afe7dca9ef7cbf461c1c51ae6386f2f76190dd2295045-a4eb1be0-e238-49c3-81e0-2c33dbb16c5a.jpg",
+    "contentType": "image/jpeg"
+  },
+  "featured/pozycjonowanie": {
+    "pathname": "featured/pozycjonowanie.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/featured/pozycjonowanie.__media-6ffa12a6594805a310ac3bbaeff6dc5cbe61e10affe8a94ffeefb9744c7a9a0d-0dd2604e-212d-400c-a555-542bb35080e8.jpg",
+    "contentType": "image/jpeg"
+  },
+  "featured/social-media": {
+    "pathname": "featured/social-media.mp4",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/featured/social-media.__media-169a2cb833dad67950209025af52c3706331ec36e61ab810c497070bee2e3e54-c04d4d58-2dc2-48f1-b2af-115e4b3ccadc.mp4",
+    "contentType": "video/mp4"
+  },
+  "featured/strony-www": {
+    "pathname": "featured/strony-www.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/featured/strony-www.__media-b06f269fb1ed057b613f874dbabb23b474b6fb1de6e7222ca05788897a5f178c-8fbbbbfa-a4a4-4456-8d22-f219e4a14008.jpg",
+    "contentType": "image/jpeg"
   },
   "home/social-works/1": {
     "pathname": "home/social-works/1.mp4",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/1.mp4",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/1.__media-169a2cb833dad67950209025af52c3706331ec36e61ab810c497070bee2e3e54-b4568556-3cf2-4cc5-827b-323704ebb48e.mp4",
     "contentType": "video/mp4"
   },
   "home/social-works/2": {
     "pathname": "home/social-works/2.jpg",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/2.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/2.__media-9d6b12b8b4e708665f1008117e57482ffe1ab78c570aa272e240b3d48a00eb9e-b3540bde-f610-4983-a60e-331eac33eb90.jpg",
     "contentType": "image/jpeg"
   },
   "home/social-works/3": {
     "pathname": "home/social-works/3.mp4",
-    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/3.mp4",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/3.__media-af377a6910128428edc55a7b1df88c1f8c1cb8a07b1bc4579d179a98966b462f-61a86b2d-ec44-4b89-b83b-ae4ab7c46db9.mp4",
     "contentType": "video/mp4"
+  },
+  "realisations-page/avatar-1": {
+    "pathname": "realisations-page/avatar-1.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/avatar-1.__media-4e59fe5ad8d5c5af8bbd46f1e860caaa1086e09babeb4aa06b1483868ab8e911-57411ddb-1f27-44f1-9fed-2c7a76f1a355.jpg",
+    "contentType": "image/jpeg"
+  },
+  "realisations-page/avatar-2": {
+    "pathname": "realisations-page/avatar-2.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/avatar-2.__media-da93900b4ce56353c447edb7e020e0d712592afcdfe2a2d64021bafba4532414-3b7acd19-3585-4403-8332-6b43e6af2fda.jpg",
+    "contentType": "image/jpeg"
+  },
+  "realisations-page/avatar-3": {
+    "pathname": "realisations-page/avatar-3.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/avatar-3.__media-ece652dc23b4ffd92eff3ad9e29246bc54d7ef34428f76d3333c23a90b9fafb3-521f00ee-835a-410e-8956-bd4c73113329.jpg",
+    "contentType": "image/jpeg"
+  },
+  "realisations-page/hero-branding": {
+    "pathname": "realisations-page/hero-branding.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/hero-branding.__media-8abf57b58238f27d0f5afe7dca9ef7cbf461c1c51ae6386f2f76190dd2295045-fa5a3ad1-a599-4b72-9cfe-ca3789b09119.jpg",
+    "contentType": "image/jpeg"
+  },
+  "realisations-page/hero-social-media": {
+    "pathname": "realisations-page/hero-social-media.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/hero-social-media.__media-c49b27d8643e3f8be877e3a841bc34148b5d838b4f040c42a1f78efceeb6b86a-3c310a77-a421-4c4f-a61c-9d22e61a1e3c.jpg",
+    "contentType": "image/jpeg"
+  },
+  "realisations-page/hero-strony-www": {
+    "pathname": "realisations-page/hero-strony-www.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/hero-strony-www.__media-b06f269fb1ed057b613f874dbabb23b474b6fb1de6e7222ca05788897a5f178c-576b89a0-00e3-457e-9a21-942b36481574.jpg",
+    "contentType": "image/jpeg"
+  },
+  "realisations-page/thumbnail": {
+    "pathname": "realisations-page/thumbnail.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/thumbnail.__media-8abf57b58238f27d0f5afe7dca9ef7cbf461c1c51ae6386f2f76190dd2295045-190b213f-b38d-4f28-aa41-4609072fdead.jpg",
+    "contentType": "image/jpeg"
+  },
+  "team/jakub-przyciasa": {
+    "pathname": "team/jakub-przyciasa.jpg",
+    "url": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/team/jakub-przyciasa.__media-2a9bf2082497fc5f17df62acf3c9a67d0c9569c48754482ad71551e368274f78-1017e1f8-b8d4-42e9-b4d6-f5f2f7ddec10.jpg",
+    "contentType": "image/jpeg"
   }
 }

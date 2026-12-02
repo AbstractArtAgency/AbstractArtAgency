@@ -1,25 +1,64 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import { brandImage, media } from "@/src/lib/media";
+import { useRef, useState } from "react";
+import Image, { type StaticImageData } from "next/image";
+import { useMedia } from "./MediaProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import Contact from "@/src/components/landing/Contact";
 import Footer from "@/src/components/landing/Footer";
 import Navbar from "@/src/components/landing/Navbar";
 import { capabilities } from "@/src/lib/capabilities";
-import { featuredWork } from "@/src/lib/featured-work";
+import { featuredWork, getFeaturedWork } from "@/src/lib/featured-work";
+import { isVideo, type MediaFile } from "@/src/lib/media";
 import type { Realisation } from "@/src/lib/realisations";
 import RealisationIndex, { REALISATION_INDEX_ID } from "./RealisationIndex";
 import TextLink from "@/src/components/ui/TextLink";
 import Button from "@/src/components/ui/Button";
-import { ArrowUpRight as BrandArrow } from "./Brand";
+import { ArrowUpRight as BrandArrow, LogoMark } from "./Brand";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
+function WorkCardMedia({
+  file, image, fallback, alt, sizes, preload,
+}: {
+  file: MediaFile | null;
+  image: string | StaticImageData | null;
+  fallback: string;
+  alt: string;
+  sizes: string;
+  preload?: boolean;
+}) {
+  if (file && isVideo(file)) {
+    return (
+      <video
+        aria-hidden="true"
+        src={file.url}
+        poster={fallback}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    );
+  }
+
+  return (
+    <Image
+      src={file?.url ?? image ?? fallback}
+      alt={file || image ? alt : ""}
+      fill
+      sizes={sizes}
+      preload={preload}
+      className="object-cover"
+    />
+  );
+}
+
 /** Przykładowa realizacja dla usługi pokazywana obok listy (dane: src/lib/featured-work.ts). */
 function FeaturedWorkCard({ slug }: { slug: string }) {
-  const work = featuredWork[slug];
+  const work = getFeaturedWork(slug, useMedia());
   if (!work) return null;
   const portrait = work.orientation === "portrait";
 
@@ -29,15 +68,17 @@ function FeaturedWorkCard({ slug }: { slug: string }) {
         portrait ? "aspect-4/5 w-52 lg:w-64" : "aspect-16/10 w-72 lg:w-96"
       }`}
     >
-      <Image
-        src={work.image ?? work.fallback}
-        alt={work.image ? `${work.client} — ${work.summary}` : ""}
-        fill
-        sizes={portrait ? "(min-width: 1024px) 256px, 208px" : "(min-width: 1024px) 384px, 288px"}
-        className="-z-1 object-cover"
-      />
+      <div className="absolute inset-0 -z-1">
+        <WorkCardMedia
+          file={work.file}
+          image={work.image}
+          fallback={work.fallback}
+          alt={`${work.client} — ${work.summary}`}
+          sizes={portrait ? "(min-width: 1024px) 256px, 208px" : "(min-width: 1024px) 384px, 288px"}
+        />
+      </div>
       <div className="pointer-events-none absolute inset-0 -z-1 bg-noise opacity-20 mix-blend-overlay" />
-      <div className="flex h-full flex-col justify-between p-4 lg:p-5">
+      <div className="flex h-full flex-col justify-between p-4 text-shadow-md text-shadow-coal/45 lg:p-5">
         <div className="flex justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em]">
           <span>{work.category}</span>
           <span>{work.year}</span>
@@ -68,8 +109,8 @@ function HeroIntro() {
   );
 }
 
-/** Wachlarz trzech kart realizacji w hero (obrazki z src/lib/featured-work.ts, do czasu ich dodania — gradienty). */
 function HeroStack() {
+  const library = useMedia();
   const cards = [
     { slug: "strony-www", rotate: -7, x: "-9%", y: "4%", delay: 0.2 },
     { slug: "branding", rotate: 6, x: "8%", y: "1%", delay: 0.3 },
@@ -79,8 +120,9 @@ function HeroStack() {
   return (
     <div className="relative mx-auto aspect-4/3 w-[min(72vw,360px)] md:w-[min(36vw,460px,calc((100svh-var(--header-height,96px)-22rem)*4/3))] md:min-w-64">
       {cards.map((card, index) => {
-        const work = featuredWork[card.slug];
+        const work = getFeaturedWork(card.slug, library);
         if (!work) return null;
+        const heroFile = library.mediaFile(`realisations-page/hero-${card.slug}`);
         return (
           <motion.div
             key={card.slug}
@@ -90,16 +132,16 @@ function HeroStack() {
             className="absolute inset-0 overflow-hidden rounded-[18px] border-4 border-paper bg-[#3A0A06] shadow-[0_30px_60px_rgba(14,9,7,0.35)]"
             style={{ zIndex: index }}
           >
-            <Image
-              src={work.image ?? work.fallback}
-              alt={work.image ? `${work.client} — ${work.summary}` : ""}
-              fill
+            <WorkCardMedia
+              file={heroFile ?? work.file}
+              image={work.image}
+              fallback={work.fallback}
+              alt={heroFile ? "" : `${work.client} — ${work.summary}`}
               sizes="(min-width: 768px) 460px, 72vw"
               preload={index === cards.length - 1}
-              className="object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-noise opacity-20 mix-blend-overlay" />
-            <div className="absolute inset-x-0 top-0 flex justify-between p-4 font-mono text-[10px] uppercase tracking-[0.12em] text-bone">
+            <div className="absolute inset-x-0 top-0 flex justify-between p-4 font-mono text-[10px] uppercase tracking-[0.12em] text-bone text-shadow-md text-shadow-coal/45">
               <span>{work.category}</span>
               <span>{work.year}</span>
             </div>
@@ -111,7 +153,9 @@ function HeroStack() {
 }
 
 export default function RealisationsContent({ realisations }: { realisations: Realisation[] }) {
+  const { brandImage, media } = useMedia();
   const [activeSlug, setActiveSlug] = useState(capabilities[0]?.slug ?? "");
+  const previewRef = useRef<HTMLDivElement>(null);
   // usługa wybrana kliknięciem w liście (01) — filtruje realizacje w sekcji (02)
   const [selectedCapability, setSelectedCapability] = useState<string | null>(null);
 
@@ -155,11 +199,8 @@ export default function RealisationsContent({ realisations }: { realisations: Re
                 transition={{ delay: 0.45, duration: 0.6, ease }}
                 className="hidden flex-col items-end gap-3 text-right md:flex"
               >
-                <div className="relative aspect-16/10 w-36 overflow-hidden rounded-xl shadow-lg lg:w-44">
-                  <Image src={media("realisations-page/thumbnail") ?? brandImage("gradient-orange")} alt="" fill sizes="176px" className="object-cover" />
-                  <span className="absolute bottom-2 left-2 font-mono text-[9px] uppercase tracking-[0.12em] text-bone">
-                    Kampanie
-                  </span>
+                <div className="grid aspect-16/10 w-36 place-items-center rounded-xl bg-paper shadow-lg lg:w-44">
+                  <LogoMark variant="ink" height={60} alt="AbstractArt" />
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="flex -space-x-2">
@@ -231,9 +272,13 @@ export default function RealisationsContent({ realisations }: { realisations: Re
                     onFocus={() => setActiveSlug(capability.slug)}
                     onClick={(event) => {
                       event.preventDefault();
+                      setActiveSlug(capability.slug);
                       // ponowne kliknięcie wybranej usługi pokazuje znowu wszystkie realizacje
                       setSelectedCapability((current) => (current === capability.slug ? null : capability.slug));
-                      document.getElementById(REALISATION_INDEX_ID)?.scrollIntoView({ behavior: "smooth" });
+                      const target = window.matchMedia("(min-width: 48rem)").matches
+                        ? document.getElementById(REALISATION_INDEX_ID)
+                        : previewRef.current;
+                      target?.scrollIntoView({ behavior: "smooth" });
                     }}
                   >
                     {capability.navLabel}
@@ -243,11 +288,11 @@ export default function RealisationsContent({ realisations }: { realisations: Re
             </ul>
 
             {/* przykładowa realizacja z zakresu, na który najechano — karty się przenikają, bez czekania na wyjście poprzedniej */}
-            <div className="pointer-events-none absolute -right-4 top-1/2 hidden h-80 w-96 -translate-y-1/2 md:block lg:h-96 lg:w-[26rem]">
+            <div ref={previewRef} className="pointer-events-none relative mt-6 h-72 scroll-mt-(--header-height,96px) md:absolute md:-right-4 md:top-1/2 md:mt-0 md:h-80 md:w-96 md:-translate-y-1/2 lg:h-96 lg:w-[26rem]">
               <AnimatePresence initial={false}>
                 <motion.div
                   key={activeSlug}
-                  className="absolute inset-0 flex items-center justify-end"
+                  className="absolute inset-0 flex items-center justify-center md:justify-end"
                   initial={{ opacity: 0, y: -10, scale: 0.97, rotate: (featuredWork[activeSlug]?.rotate ?? 0) - 2 }}
                   animate={{ opacity: 1, y: 0, scale: 1, rotate: featuredWork[activeSlug]?.rotate ?? 0 }}
                   exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.15, ease } }}

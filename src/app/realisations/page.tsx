@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import RealisationsContent from "@/src/components/landing/RealisationsContent";
 import { getRealisations } from "@/src/lib/realisations";
+import { MediaProvider } from "@/src/components/landing/MediaProvider";
+import { getMediaManifest } from "@/src/lib/media.server";
 
 export const metadata: Metadata = {
   title: "Realizacje - AbstractArt",
@@ -8,6 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RealisationsPage() {
-  const realisations = await getRealisations();
-  return <RealisationsContent realisations={realisations} />;
+  const [realisations, files] = await Promise.all([getRealisations(), getMediaManifest()]);
+  return (
+    <MediaProvider files={files}>
+      <RealisationsContent realisations={realisations} />
+    </MediaProvider>
+  );
 }

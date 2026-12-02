@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { media } from "@/src/lib/media";
+import { getMedia } from "@/src/lib/media.server";
 
 const archivo = Archivo({
   subsets: ["latin", "latin-ext"],
@@ -32,24 +32,25 @@ export const metadata: Metadata = {
 };
 
 // tła z CSS (bg-hero, bg-cta, ziarno papieru) — z Vercel Blob, gdy są wgrane jako brand/*; inaczej zostają z globals.css
-const brandBackgrounds = Object.fromEntries(
-  (
-    [
-      ["--background-image-hero", "brand/hero-bg"],
-      ["--background-image-cta", "brand/cta-bg"],
-      ["--background-image-paper-grain", "brand/paper-grain"],
-    ] as const
-  )
-    .map(([variable, slot]) => [variable, media(slot)] as const)
-    .filter(([, url]) => url)
-    .map(([variable, url]) => [variable, `url("${url}")`]),
-) as React.CSSProperties;
+const brandBackgroundSlots = [
+  ["--background-image-hero", "brand/hero-bg"],
+  ["--background-image-cta", "brand/cta-bg"],
+  ["--background-image-paper-grain", "brand/paper-grain"],
+] as const;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { media } = await getMedia();
+  const brandBackgrounds = Object.fromEntries(
+    brandBackgroundSlots.flatMap(([variable, slot]) => {
+      const url = media(slot);
+      return url ? [[variable, `url("${url}")`]] : [];
+    }),
+  ) as React.CSSProperties;
+
   return (
     <html
       lang="pl"

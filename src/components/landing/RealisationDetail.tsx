@@ -6,11 +6,13 @@ import Button from "@/src/components/ui/Button";
 import TextLink from "@/src/components/ui/TextLink";
 import { getCapabilityBySlug } from "@/src/lib/capabilities";
 import type { Realisation } from "@/src/lib/realisations";
-import { isVideo, mediaList } from "@/src/lib/media";
+import { isVideo } from "@/src/lib/media";
+import { getMedia } from "@/src/lib/media.server";
 import { ArrowUpRight } from "./Brand";
 
 /** Podstrona pojedynczej realizacji. Treść case study dojdzie z Contentful. */
-export default function RealisationDetail({ realisation }: { realisation: Realisation }) {
+export default async function RealisationDetail({ realisation }: { realisation: Realisation }) {
+  const { mediaList } = await getMedia();
   const capability = getCapabilityBySlug(realisation.capability);
   const gallery = mediaList(`realisations/${realisation.slug}/gallery`);
   const meta = [

@@ -6,18 +6,23 @@ import Navbar from "@/src/components/landing/Navbar";
 import Portfolio from "@/src/components/landing/Portfolio";
 import Process from "@/src/components/landing/Process";
 import SocialWork from "@/src/components/landing/SocialWork";
+import { MediaProvider } from "@/src/components/landing/MediaProvider";
+import { getMediaManifest } from "@/src/lib/media.server";
 
-export default function Home() {
+export default async function Home() {
+  const files = await getMediaManifest();
   return (
-    <main className="min-h-screen bg-cream">
-      <Navbar />
-      <Hero />
-      <Capabilities />
-      <Process />
-      <Portfolio />
-      <SocialWork />
-      <Contact />
-      <Footer />
-    </main>
+    <MediaProvider files={files}>
+      <main className="min-h-screen bg-cream">
+        <Navbar />
+        <Hero />
+        <Capabilities />
+        <Process />
+        <Portfolio />
+        <SocialWork />
+        <Contact />
+        <Footer />
+      </main>
+    </MediaProvider>
   );
 }

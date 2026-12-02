@@ -4,7 +4,7 @@ import Button from "@/src/components/ui/Button";
 import TextLink from "@/src/components/ui/TextLink";
 import { formatPostDate, type BlogBlock, type BlogPost } from "@/src/lib/blog";
 import { ArrowUpRight } from "./Brand";
-import { brandImage } from "@/src/lib/media";
+import { getMedia } from "@/src/lib/media.server";
 
 function Block({ block }: { block: BlogBlock }) {
   switch (block.type) {
@@ -37,7 +37,8 @@ function Block({ block }: { block: BlogBlock }) {
 }
 
 /** Podstrona wpisu. Treść (bloki) docelowo z Contentful Rich Text. */
-export default function BlogPostView({ post, more }: { post: BlogPost; more: BlogPost[] }) {
+export default async function BlogPostView({ post, more }: { post: BlogPost; more: BlogPost[] }) {
+  const { brandImage } = await getMedia();
   return (
     <>
       <article className="bg-glow-top bg-size-[auto,256px_256px] relative bg-cream pt-[calc(var(--header-height,96px)+3rem)] pb-16 md:pb-24">

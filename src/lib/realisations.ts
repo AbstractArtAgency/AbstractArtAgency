@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
-import { brandImage, media } from "./media";
+import type { BrandImage } from "./media";
+import { getMedia } from "./media.server";
 
 /**
  * Realizacja (case study). Docelowo dane przyjdą z Contentful — wtedy wystarczy podmienić
@@ -24,7 +25,9 @@ export type Realisation = {
 };
 
 // Dane tymczasowe — do zastąpienia wpisami z Contentful.
-const realisations: Realisation[] = [
+type RealisationData = Omit<Realisation, "fallback"> & { fallback: BrandImage };
+
+const realisations: RealisationData[] = [
   {
     slug: "rn-serwis-elektroniki",
     title: "RN Serwis Elektroniki",
@@ -33,7 +36,7 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "Strona firmowa serwisu elektroniki — [krótki opis projektu i wynik].",
     cover: null,
-    fallback: brandImage("gradient-orange"),
+    fallback: "gradient-orange",
     url: "https://www.rnserwiselektroniki.pl/",
   },
   {
@@ -44,7 +47,7 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "Strona wydarzenia biegowego — [krótki opis projektu i wynik].",
     cover: null,
-    fallback: brandImage("gradient-red"),
+    fallback: "gradient-red",
     url: "https://www.time2run.pl/",
   },
   {
@@ -55,7 +58,7 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "Strona portfolio — [krótki opis projektu i wynik].",
     cover: null,
-    fallback: brandImage("gradient-wine"),
+    fallback: "gradient-wine",
     url: "https://jacobprzyciasa.com/",
   },
   {
@@ -66,7 +69,7 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "[Krótki opis projektu i wynik, np. wzrost zasięgu]",
     cover: null,
-    fallback: brandImage("gradient-red"),
+    fallback: "gradient-red",
   },
   {
     slug: "przyklad-social-media-2",
@@ -76,7 +79,7 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "[Krótki opis projektu i wynik]",
     cover: null,
-    fallback: brandImage("gradient-orange"),
+    fallback: "gradient-orange",
   },
   {
     slug: "przyklad-pozycjonowanie",
@@ -86,7 +89,7 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "[Krótki opis projektu i wynik, np. wzrost ruchu organicznego]",
     cover: null,
-    fallback: brandImage("gradient-wine"),
+    fallback: "gradient-wine",
   },
   {
     slug: "przyklad-kampanie-ads",
@@ -96,7 +99,7 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "[Krótki opis projektu i wynik]",
     cover: null,
-    fallback: brandImage("gradient-red"),
+    fallback: "gradient-red",
   },
   {
     slug: "przyklad-branding",
@@ -106,18 +109,25 @@ const realisations: Realisation[] = [
     year: "2026",
     summary: "[Krótki opis projektu i wynik]",
     cover: null,
-    fallback: brandImage("gradient-orange"),
+    fallback: "gradient-orange",
   },
 ];
 
 /** Okładka: plik z Vercel Blob `realisations/<slug>/cover` (np. realisations/time2run/cover.jpg), inaczej pole `cover`. */
-const withMedia = (item: Realisation): Realisation => ({ ...item, cover: media(`realisations/${item.slug}/cover`) ?? item.cover });
+function withMedia(item: RealisationData, { media, brandImage }: Awaited<ReturnType<typeof getMedia>>): Realisation {
+  return { ...item, cover: media(`realisations/${item.slug}/cover`) ?? item.cover, fallback: brandImage(item.fallback) };
+}
+
+export function getRealisationSlugs() {
+  return realisations.map((item) => item.slug);
+}
 
 export async function getRealisations(): Promise<Realisation[]> {
-  return realisations.map(withMedia);
+  const library = await getMedia();
+  return realisations.map((item) => withMedia(item, library));
 }
 
 export async function getRealisationBySlug(slug: string): Promise<Realisation | undefined> {
   const item = realisations.find((realisation) => realisation.slug === slug);
-  return item && withMedia(item);
+  return item && withMedia(item, await getMedia());
 }

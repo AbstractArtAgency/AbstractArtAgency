@@ -1,16 +1,17 @@
 /**
- * Wgrywa folder z plikami do Vercel Blob z zachowaniem ścieżek (= slotów strony) i odświeża spis.
+ * Publikuje pliki w Vercel Blob pod adresami wersji odpowiadającymi slotom strony.
  *
  *   npm run media:upload            → wgrywa folder ./media
  *   npm run media:upload -- inny/folder
  *
- * Przykład: media/realisations/time2run/cover.jpg trafi pod ścieżkę realisations/time2run/cover.jpg
- * i od razu pojawi się jako okładka realizacji Time2run. Istniejące pliki o tej samej ścieżce są nadpisywane.
+ * Przykład: media/realisations/time2run/cover.jpg zasila slot realisations/time2run/cover.
  */
+import { createHash, randomUUID } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { put } from "@vercel/blob";
-import { contentTypeOf, requireToken, syncManifest } from "./shared.ts";
+import { contentTypeOf, hasContentVersion, listMedia, slotOf, versionedPathname } from "../../src/lib/blob-media.ts";
+import { requireToken, syncManifest } from "./shared.ts";
 
 const root = process.argv[2] ?? "media";
 
@@ -28,22 +29,54 @@ async function main() {
   const files = walk(root);
   if (files.length === 0) return console.log(`Folder ${root} jest pusty.`);
 
+  const candidates = new Map<string, { file: string; pathname: string; contentType: string; modifiedAt: number }>();
   for (const file of files) {
     const pathname = relative(root, file).split(sep).join("/");
-    const size = statSync(file).size;
-    await put(pathname, readFileSync(file), {
-      access: "public",
-      token,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: contentTypeOf(pathname),
-      multipart: size > 5 * 1024 * 1024,
-      cacheControlMaxAge: 60 * 60 * 24 * 30,
-    });
-    console.log(`✓ ${pathname} (${(size / 1024 / 1024).toFixed(1)} MB)`);
+    const contentType = contentTypeOf(pathname);
+    if (contentType === "application/octet-stream") continue;
+
+    const slot = slotOf(pathname);
+    const modifiedAt = statSync(file).mtimeMs;
+    const previous = candidates.get(slot);
+    if (previous && (previous.modifiedAt > modifiedAt ||
+      (previous.modifiedAt === modifiedAt && previous.pathname > pathname))) continue;
+    candidates.set(slot, { file, pathname, contentType, modifiedAt });
+  }
+
+  console.log(`Sprawdzam ${candidates.size} plików w Vercel Blob…`);
+  const current = await listMedia(token);
+  let uploaded = 0;
+  let unchanged = 0;
+  let failed = 0;
+  for (const [slot, { file, pathname, contentType }] of candidates) {
+    try {
+      const data = readFileSync(file);
+      const hash = createHash("sha256").update(data).digest("hex");
+      if (hasContentVersion(current[slot], pathname, hash)) {
+        unchanged++;
+        continue;
+      }
+
+      console.log(`Wgrywam ${pathname} (${(data.length / 1024 / 1024).toFixed(1)} MB)…`);
+      await put(versionedPathname(pathname, hash, randomUUID()), data, {
+        access: "public",
+        token,
+        addRandomSuffix: false,
+        contentType,
+        multipart: data.length > 5 * 1024 * 1024,
+        cacheControlMaxAge: 60 * 60 * 24 * 30,
+      });
+      uploaded++;
+      console.log(`✓ ${pathname}`);
+    } catch (error) {
+      failed++;
+      console.error(`Nie udało się wgrać ${pathname}.`, error);
+    }
   }
 
   await syncManifest(token);
+  console.log(`Wgrane: ${uploaded}. Bez zmian: ${unchanged}. Błędy: ${failed}.`);
+  if (failed) process.exitCode = 1;
 }
 
 main().catch((error) => {

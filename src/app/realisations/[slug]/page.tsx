@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RealisationDetail from "@/src/components/landing/RealisationDetail";
-import { getRealisationBySlug, getRealisations } from "@/src/lib/realisations";
+import { getRealisationBySlug, getRealisationSlugs } from "@/src/lib/realisations";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const realisations = await getRealisations();
-  return realisations.map((item) => ({ slug: item.slug }));
+  return getRealisationSlugs().map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

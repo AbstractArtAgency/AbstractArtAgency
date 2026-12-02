@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { brandImage, media, slugify } from "@/src/lib/media";
+import { slugify } from "@/src/lib/media";
+import { useMedia } from "./MediaProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import Contact from "@/src/components/landing/Contact";
 import Footer from "@/src/components/landing/Footer";
@@ -18,38 +19,39 @@ const team = [
     name: "Jakub Przyciasa",
     role: "Founder & CEO",
     rotate: -3,
-    background: brandImage("gradient-red"),
+    background: "gradient-red",
   },
   // {
   //   initials: "DŚ",
   //   name: "Dawid Ślusarczyk",
   //   role: "Head of Design",
   //   rotate: 2,
-  //   background: brandImage("gradient-orange"),
+  //   background: "gradient-orange",
   // },
   // {
   //   initials: "JW",
   //   name: "Jan Walicki",
   //   role: "Lead Developer",
   //   rotate: -2,
-  //   background: brandImage("gradient-wine"),
+  //   background: "gradient-wine",
   // },
   // {
   //   initials: "JT",
   //   name: "Julia Tenerle",
   //   role: "Social Media & Content Manager",
   //   rotate: 3,
-  //   background: brandImage("gradient-red"),
+  //   background: "gradient-red",
   // },
-];
+] as const;
 
 /** Karta osoby w stylu kart realizacji: gradient marki, rola u góry, inicjały i imię na dole. */
 function TeamCard({ member }: { member: (typeof team)[number] }) {
+  const { brandImage, media } = useMedia();
   // zdjęcie z Vercel Blob: team/<imie-nazwisko>.jpg, np. team/jan-walicki.jpg
   const photo = media(`team/${slugify(member.name)}`);
   return (
     <div className="relative isolate aspect-4/5 w-full overflow-hidden rounded-[18px] bg-[#3A0A06] text-bone shadow-[0_30px_60px_rgba(14,9,7,0.3)]">
-      <Image src={photo ?? member.background} alt={photo ? member.name : ""} fill sizes="(min-width: 1024px) 288px, 240px" className="-z-1 object-cover" />
+      <Image src={photo ?? brandImage(member.background)} alt={photo ? member.name : ""} fill sizes="(min-width: 1024px) 288px, 240px" className="-z-1 object-cover" />
       {photo && <div className="pointer-events-none absolute inset-0 -z-1 bg-linear-to-t from-coal/60 via-transparent to-transparent" />}
       <div className="pointer-events-none absolute inset-0 -z-1 bg-noise opacity-20 mix-blend-overlay" />
       <div className="flex h-full flex-col justify-between p-4 sm:p-5">
@@ -184,7 +186,7 @@ export default function AboutContent() {
             <span className="bg-ember px-[0.06em] text-bone [box-decoration-break:clone]">profesjonaliści.</span>
           </motion.h1>
 
-          <div className="mt-14 md:mt-20">
+          <div className="mt-34 md:mt-60">
             <TeamList />
           </div>
 
@@ -194,7 +196,7 @@ export default function AboutContent() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.6, ease }}
-            className="mx-auto mt-14 flex max-w-3xl flex-col items-center gap-5 text-center md:mt-20"
+            className="mx-auto mt-34 flex max-w-3xl flex-col items-center gap-5 text-center md:mt-60"
           >
             <span aria-hidden="true" className="h-[3px] w-10 bg-ember" />
             <p className="m-0 font-display text-lg font-bold uppercase leading-[1.2] tracking-[-0.01em] text-ink sm:text-2xl">

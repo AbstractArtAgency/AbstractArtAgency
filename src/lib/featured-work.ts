@@ -1,5 +1,5 @@
 import type { StaticImageData } from "next/image";
-import { brandImage, media } from "./media";
+import type { BrandImage, mediaLibrary } from "./media";
 
 export type FeaturedWork = {
   /** etykieta w lewym górnym rogu karty */
@@ -14,46 +14,44 @@ export type FeaturedWork = {
   /** lekki obrót karty w stopniach — każda pozycja leży trochę inaczej */
   rotate: number;
   /**
-   * Obrazek realizacji. Zostaw null, dopóki go nie ma — pokaże się gradient marki.
-   * Np. image: "/realisations/social-media.jpg" (plik w public/realisations)
-   * albo statyczny import: import socialImg from "@/public/realisations/social-media.jpg"
+   * Opcjonalne zdjęcie używane przed dodaniem pliku do `media/featured/<usługa>`.
    */
   image: string | StaticImageData | null;
   /** gradient pokazywany zamiast obrazka */
-  fallback: string;
+  fallback: BrandImage;
 };
 
 /** Jedna przykładowa realizacja na każdą usługę (klucz = slug z src/lib/capabilities.ts). */
-const featuredWorkData: Record<string, FeaturedWork> = {
+export const featuredWork: Record<string, FeaturedWork> = {
   "social-media": {
     category: "Social media",
-    client: "[Nazwa klienta]",
-    summary: "[Krótki opis projektu i wynik, np. wzrost zasięgu]",
+    client: "Bailla Party",
+    summary: "Videorelacja z imprezy",
     year: "2026",
     orientation: "portrait",
     rotate: 3,
     image: null,
-    fallback: brandImage("gradient-red"),
+    fallback: "gradient-red",
   },
   "strony-www": {
     category: "Strona WWW",
     client: "RN Serwis Elektroniki",
-    summary: "[Krótki opis projektu i wynik]",
+    summary: "Stworzenie strony www w celu pozyskania klientów",
     year: "2026",
     orientation: "landscape",
     rotate: -2,
     image: null,
-    fallback: brandImage("gradient-orange"),
+    fallback: "gradient-orange",
   },
   pozycjonowanie: {
     category: "SEO",
-    client: "[Nazwa klienta]",
-    summary: "[Krótki opis projektu i wynik, np. wzrost ruchu]",
+    client: "RN Serwis Elektroniki",
+    summary: "Poprawa widoczności strony pod zprecyzowane wyszukiwanie",
     year: "2026",
     orientation: "landscape",
     rotate: 2,
     image: null,
-    fallback: brandImage("gradient-wine"),
+    fallback: "gradient-wine",
   },
   "kampanie-ads": {
     category: "Kampanie Ads",
@@ -63,21 +61,22 @@ const featuredWorkData: Record<string, FeaturedWork> = {
     orientation: "portrait",
     rotate: -3,
     image: null,
-    fallback: brandImage("gradient-red"),
+    fallback: "gradient-red",
   },
   branding: {
     category: "Branding",
-    client: "[Nazwa klienta]",
-    summary: "[Krótki opis projektu i wynik]",
+    client: "AbstractArt",
+    summary: "Projekt identyfikacji wizualnej dla naszej marki",
     year: "2026",
-    orientation: "portrait",
+    orientation: "landscape",
     rotate: 4,
     image: null,
-    fallback: brandImage("gradient-orange"),
+    fallback: "gradient-orange",
   },
 };
 
-/** Obrazek karty: plik z Vercel Blob `featured/<slug-usługi>` (np. featured/branding.jpg), inaczej pole `image`. */
-export const featuredWork: Record<string, FeaturedWork> = Object.fromEntries(
-  Object.entries(featuredWorkData).map(([slug, work]) => [slug, { ...work, image: media(`featured/${slug}`) ?? work.image }]),
-);
+export function getFeaturedWork(slug: string, { mediaFile, brandImage }: ReturnType<typeof mediaLibrary>) {
+  const work = featuredWork[slug];
+  if (!work) return null;
+  return { ...work, file: mediaFile(`featured/${slug}`), fallback: brandImage(work.fallback) };
+}

@@ -10,11 +10,11 @@ Wszystkie zdjęcia i filmy strony (poza blogiem, który idzie przez Contentful) 
 | `brand/hero-bg`, `brand/cta-bg`, `brand/paper-grain` | domyślne tło hero, tło sekcji kontaktowej, ziarno papieru | gotowe pliki w `media/brand/` |
 | `home/hero` | tło hero na stronie głównej — **zdjęcie albo film** | poziomy, min. 1920 px; film MP4 bez dźwięku, krótka pętla |
 | `home/social-works/1`, `/2`, `/3` | karty „Realizacje social media” na stronie głównej — **zdjęcie albo film** | pionowe 4:5; film MP4 odtwarza się automatycznie, bez dźwięku, w pętli |
-| `featured/<usługa>` | karta po najechaniu na usługę na stronie Realizacje | social-media, kampanie-ads, branding: pionowe 4:5; strony-www, pozycjonowanie: poziome 16:10 |
-| `realisations/<slug>/cover` | okładka realizacji: tło po hoverze na liście, karty w hero, okładka podstrony | poziome 16:9 |
+| `featured/<usługa>` | zdjęcie lub film na karcie danej usługi na stronie Realizacje. Na komputerze najedź na usługę, a na telefonie ją dotknij | social-media, kampanie-ads: pionowe 4:5; branding, strony-www, pozycjonowanie: poziome 16:10 |
+| `realisations/<slug>/cover` | okładka realizacji: tło po hoverze na liście i okładka podstrony | poziome 16:9 |
 | `realisations/<slug>/gallery/<nazwa>` | galeria na podstronie realizacji — **zdjęcia i filmy**, kolejność wg nazwy (01, 02, …) | 4:3; filmy MP4 |
-| `realisations-page/thumbnail` | miniatura po prawej w hero strony Realizacje | poziome 16:10 |
 | `realisations-page/avatar-1`, `-2`, `-3` | okrągłe miniatury przy „10+” | kwadrat |
+| `realisations-page/hero-strony-www`, `hero-branding`, `hero-social-media` | zdjęcie lub film w jednej z trzech kart hero strony Realizacje. Jeśli brakuje pliku, karta użyje pliku z `featured/<usługa>` lub gradientu marki | poziome 4:3 |
 | `team/<imie-nazwisko>` | zdjęcie osoby na stronie O nas | pionowe 4:5 |
 
 **Usługi (`<usługa>`):** `social-media`, `strony-www`, `pozycjonowanie`, `kampanie-ads`, `branding`.
@@ -27,6 +27,8 @@ Przykłady: `team/jan-walicki.jpg`, `realisations/time2run/cover.jpg`, `realisat
 
 Obsługiwane formaty: JPG, PNG, WebP, AVIF, GIF, SVG, MP4, WebM, MOV. Zdjęcia wrzucaj do ok. 2500 px szerokości — strona sama je zmniejsza.
 
+Przykładowe pliki na karty usług to `media/featured/branding.webp` i `media/featured/social-media.mp4`. Filmy na kartach usług i w hero odtwarzają się automatycznie w pętli bez dźwięku. Dla zgodności z przeglądarkami używaj MP4 z kodekiem H.264.
+
 ## Jednorazowa konfiguracja
 
 1. W panelu Vercel: projekt → **Storage → Create → Blob**, podłącz store do projektu. Vercel sam doda zmienną `BLOB_READ_WRITE_TOKEN` do projektu.
@@ -34,6 +36,7 @@ Obsługiwane formaty: JPG, PNG, WebP, AVIF, GIF, SVG, MP4, WebM, MOV. Zdjęcia w
    ```bash
    BLOB_READ_WRITE_TOKEN=vercel_blob_rw_...
    ```
+3. Wdróż wersję strony z odczytem bieżącego spisu z Blob. Po tym wdrożeniu kolejne zdjęcia pojawią się po odświeżeniu strony. Połącz produkcję z tym samym magazynem Blob co komendę, przez integrację OIDC lub `BLOB_READ_WRITE_TOKEN`.
 
 ## Jak wgrywać pliki
 
@@ -55,14 +58,12 @@ Potem uruchom:
 npm run media:upload
 ```
 
-Skrypt wgra pliki pod właściwe ścieżki (nadpisując istniejące) i odświeży spis plików `src/lib/media-manifest.json`.
+Skrypt publikuje zmienione pliki pod nowymi adresami i na końcu pokazuje liczbę wgranych plików, pominiętych kopii i błędów. Odśwież stronę po zakończeniu komendy. Lokalny serwer deweloperski czyta aktualny spis z `src/lib/media-manifest.json`, który komenda zapisuje po uploadzie.
 
-Trzymaj w lokalnym folderze jeden plik na slot. Przy zamianie zdjęcia na film zachowaj nazwę bez rozszerzenia, np. zamień `home/social-works/1.jpg` na `home/social-works/1.mp4`. Jeśli w Blob są obie wersje, spis wybierze ostatnio wgraną.
+Przy zamianie zdjęcia na film zachowaj nazwę bez rozszerzenia, np. zamień `featured/branding.jpg` na `featured/branding.mp4`. Gdy w lokalnym folderze są oba pliki, skrypt wybierze ostatnio modyfikowany. Gdy w Blob są obie wersje, strona użyje ostatnio wgranej.
 
-**Sposób 2 — przez panel Vercel:** wgraj plik w Storage → Blob, nadając mu nazwę zgodną ze slotem (bez losowego sufiksu), a potem uruchom `npm run media:sync`, żeby odświeżyć spis.
-
-W obu przypadkach **zatwierdź zmieniony `src/lib/media-manifest.json` (commit) i wdroż stronę** — spis jest częścią kodu, dzięki czemu strona nie odpytuje Blob przy każdym wejściu.
+**Sposób 2 — przez panel Vercel:** nowy plik możesz wgrać w Storage → Blob, nadając mu nazwę zgodną ze slotem. Do podmiany użyj `npm run media:upload`, żeby zdjęcie otrzymało nowy adres. `npm run media:sync` aktualizuje lokalną kopię awaryjną po zmianach w panelu.
 
 ## Usuwanie
 
-Usuń plik w panelu Vercel (Storage → Blob), uruchom `npm run media:sync` i wdroż — w tym miejscu wróci gradient.
+Usuń w panelu Vercel (Storage → Blob) wszystkie pliki danego slotu, w tym wersje z `.__media-` w nazwie. Po odświeżeniu strony pojawi się gradient lub inny obraz zastępczy. Uruchom `npm run media:sync`, żeby uaktualnić lokalną kopię awaryjną.

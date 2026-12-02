@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { isVideo, mediaFile } from "@/src/lib/media";
+import { isVideo } from "@/src/lib/media";
+import { useMedia } from "./MediaProvider";
 import { useRef } from "react";
 import { ArrowUpRight, Asterisk, GlobeRings, SparkLine } from "./Brand";
 import Button from "@/src/components/ui/Button";
@@ -12,9 +13,8 @@ const ease = [0.16, 1, 0.3, 1] as const;
 const display = "font-display font-extrabold font-stretch-112% uppercase leading-none tracking-display";
 const lineSize = "text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-8xl";
 
-const heroMedia = mediaFile("home/hero");
-
 export default function Hero() {
+  const heroMedia = useMedia().mediaFile("home/hero");
   const ref = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });

@@ -7,12 +7,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { formatPostDate, type BlogPost } from "@/src/lib/blog";
 import { HoverFill, setOrigin } from "@/src/components/ui/Button";
 import { ArrowUpRight } from "./Brand";
-import { brandImage } from "@/src/lib/media";
+import { useMedia } from "./MediaProvider";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 /** Karta wpisu w stylu kart realizacji: gradient/okładka, kategoria i data u góry, tytuł na dole. */
 function PostCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
+  const { brandImage } = useMedia();
   return (
     <Link
       href={`/blog/${post.slug}`}

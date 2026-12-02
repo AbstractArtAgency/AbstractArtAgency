@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "./Brand";
 import TextLink from "@/src/components/ui/TextLink";
 import Image from "next/image";
-import { brandImage, isVideo, mediaFile } from "@/src/lib/media";
+import { isVideo } from "@/src/lib/media";
+import { useMedia } from "./MediaProvider";
 
 // Uzupełnij prawdziwymi danymi z realizacji (nazwa klienta, rok, opis).
 // Zdjęcia lub filmy: Vercel Blob home/social-works/1, /2, /3 (docs/MEDIA.md).
@@ -14,8 +15,7 @@ const works = [
     year: "2026",
     client: "Bailla Party",
     desc: "Videorelacja z imprezy",
-    media: mediaFile("home/social-works/1"),
-    poster: brandImage("gradient-red"),
+    poster: "gradient-red",
     fallback: "#3A0A06",
   },
   {
@@ -23,8 +23,7 @@ const works = [
     year: "2026",
     client: "Miłosz Skierski",
     desc: "Fotorelacja z koncertu",
-    media: mediaFile("home/social-works/2"),
-    poster: brandImage("gradient-orange"),
+    poster: "gradient-orange",
     fallback: "#8A1A0E",
   },
   {
@@ -32,13 +31,18 @@ const works = [
     year: "2026",
     client: "WBW",
     desc: "Wielki finał - Warszawa 2026",
-    media: mediaFile("home/social-works/3"),
-    poster: brandImage("gradient-wine"),
+    poster: "gradient-wine",
     fallback: "#5A0E09",
   },
-];
+] as const;
 
 export default function SocialWork() {
+  const { brandImage, mediaFile } = useMedia();
+  const cards = works.map((work, index) => ({
+    ...work,
+    media: mediaFile(`home/social-works/${index + 1}`),
+    poster: brandImage(work.poster),
+  }));
   return (
     <section id="social-work" className="relative bg-cream px-gutter py-20 text-ink md:py-28">
       <div className="mx-auto flex max-w-[1328px] flex-col gap-10 md:gap-12">
@@ -65,7 +69,7 @@ export default function SocialWork() {
         </motion.div>
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
-          {works.map((work, index) => (
+          {cards.map((work, index) => (
             <motion.article
               key={index}
               initial={{ opacity: 0, y: 30 }}
@@ -96,7 +100,7 @@ export default function SocialWork() {
                   className="object-cover"
                 />
               )}
-              <div className="absolute inset-0 flex flex-col justify-between p-6 text-bone sm:p-7">
+              <div className="absolute inset-0 flex flex-col justify-between p-6 text-bone text-shadow-md text-shadow-coal/45 sm:p-7">
                 <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.1em]">
                   <span>{work.category}</span>
                   <span>{work.year}</span>
