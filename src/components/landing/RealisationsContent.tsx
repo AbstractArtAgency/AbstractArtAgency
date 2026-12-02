@@ -14,34 +14,24 @@ import type { Realisation } from "@/src/lib/realisations";
 import RealisationIndex, { REALISATION_INDEX_ID } from "./RealisationIndex";
 import TextLink from "@/src/components/ui/TextLink";
 import Button from "@/src/components/ui/Button";
+import MediaVideo from "@/src/components/ui/MediaVideo";
 import { ArrowUpRight as BrandArrow, LogoMark } from "./Brand";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 function WorkCardMedia({
-  file, image, fallback, alt, sizes, preload,
+  file, image, fallback, alt, videoLabel, sizes, preload,
 }: {
   file: MediaFile | null;
   image: string | StaticImageData | null;
   fallback: string;
   alt: string;
+  videoLabel: string;
   sizes: string;
   preload?: boolean;
 }) {
   if (file && isVideo(file)) {
-    return (
-      <video
-        aria-hidden="true"
-        src={file.url}
-        poster={fallback}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-    );
+    return <MediaVideo key={file.url} src={file.url} label={videoLabel} poster={fallback} autoPlay />;
   }
 
   return (
@@ -64,21 +54,20 @@ function FeaturedWorkCard({ slug }: { slug: string }) {
 
   return (
     <div
-      className={`relative isolate overflow-hidden rounded-[18px] bg-[#3A0A06] text-bone shadow-[0_30px_60px_rgba(14,9,7,0.35)] ${
+      className={`group/media relative isolate overflow-hidden rounded-[18px] bg-[#3A0A06] text-bone shadow-[0_30px_60px_rgba(14,9,7,0.35)] has-[video]:pointer-events-auto ${
         portrait ? "aspect-4/5 w-52 lg:w-64" : "aspect-16/10 w-72 lg:w-96"
       }`}
     >
-      <div className="absolute inset-0 -z-1">
-        <WorkCardMedia
-          file={work.file}
-          image={work.image}
-          fallback={work.fallback}
-          alt={`${work.client} — ${work.summary}`}
-          sizes={portrait ? "(min-width: 1024px) 256px, 208px" : "(min-width: 1024px) 384px, 288px"}
-        />
-      </div>
-      <div className="pointer-events-none absolute inset-0 -z-1 bg-noise opacity-20 mix-blend-overlay" />
-      <div className="flex h-full flex-col justify-between p-4 text-shadow-md text-shadow-coal/45 lg:p-5">
+      <WorkCardMedia
+        file={work.file}
+        image={work.image}
+        fallback={work.fallback}
+        alt={`${work.client} — ${work.summary}`}
+        videoLabel={work.client}
+        sizes={portrait ? "(min-width: 1024px) 256px, 208px" : "(min-width: 1024px) 384px, 288px"}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-noise opacity-20 mix-blend-overlay" />
+      <div className="pointer-events-none relative flex h-full flex-col justify-between p-4 text-shadow-md text-shadow-coal/45 motion-safe:transition-[padding-bottom] lg:p-5 video-audio-visible:pb-16">
         <div className="flex justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em]">
           <span>{work.category}</span>
           <span>{work.year}</span>
@@ -129,14 +118,14 @@ function HeroStack() {
             initial={{ opacity: 0, y: 40, rotate: 0, x: "0%" }}
             animate={{ opacity: 1, y: card.y, rotate: card.rotate, x: card.x }}
             transition={{ delay: card.delay, duration: 0.9, ease }}
-            className="absolute inset-0 overflow-hidden rounded-[18px] border-4 border-paper bg-[#3A0A06] shadow-[0_30px_60px_rgba(14,9,7,0.35)]"
-            style={{ zIndex: index }}
+            className="group/media absolute inset-0 overflow-hidden rounded-[18px] border-4 border-paper bg-[#3A0A06] shadow-[0_30px_60px_rgba(14,9,7,0.35)] focus-within:z-10 has-[video]:hover:z-10"
           >
             <WorkCardMedia
               file={heroFile ?? work.file}
               image={work.image}
               fallback={work.fallback}
               alt={heroFile ? "" : `${work.client} — ${work.summary}`}
+              videoLabel={work.category}
               sizes="(min-width: 768px) 460px, 72vw"
               preload={index === cards.length - 1}
             />
@@ -153,7 +142,7 @@ function HeroStack() {
 }
 
 export default function RealisationsContent({ realisations }: { realisations: Realisation[] }) {
-  const { brandImage, media } = useMedia();
+  const { brandImage, media, mediaFile } = useMedia();
   const [activeSlug, setActiveSlug] = useState(capabilities[0]?.slug ?? "");
   const previewRef = useRef<HTMLDivElement>(null);
   // usługa wybrana kliknięciem w liście (01) — filtruje realizacje w sekcji (02)
@@ -259,32 +248,46 @@ export default function RealisationsContent({ realisations }: { realisations: Re
             className="relative mt-10"
           >
             <ul className="font-display text-3xl font-bold uppercase leading-[1.15] text-ink sm:text-5xl md:text-6xl">
-              {capabilities.map((capability) => (
-                <li key={capability.slug}>
-                  <TextLink
-                    href={`#${REALISATION_INDEX_ID}`}
-                    hoverClassName="text-ember"
-                    className={`inline-block transition-colors duration-300 ${
-                      selectedCapability === capability.slug ? "text-ember" : ""
-                    }`}
-                    aria-current={selectedCapability === capability.slug ? "true" : undefined}
-                    onMouseEnter={() => setActiveSlug(capability.slug)}
-                    onFocus={() => setActiveSlug(capability.slug)}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      setActiveSlug(capability.slug);
-                      // ponowne kliknięcie wybranej usługi pokazuje znowu wszystkie realizacje
-                      setSelectedCapability((current) => (current === capability.slug ? null : capability.slug));
-                      const target = window.matchMedia("(min-width: 48rem)").matches
-                        ? document.getElementById(REALISATION_INDEX_ID)
-                        : previewRef.current;
-                      target?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                  >
-                    {capability.navLabel}
-                  </TextLink>
-                </li>
-              ))}
+              {capabilities.map((capability) => {
+                const file = mediaFile(`featured/${capability.slug}`);
+                const hasVideo = file && isVideo(file);
+                return (
+                  <li key={capability.slug}>
+                    <TextLink
+                      href={`#${REALISATION_INDEX_ID}`}
+                      hoverClassName="text-ember"
+                      className={`inline-block transition-colors duration-300 ${
+                        selectedCapability === capability.slug ? "text-ember" : ""
+                      }`}
+                      aria-current={selectedCapability === capability.slug ? "true" : undefined}
+                      aria-keyshortcuts={hasVideo ? "ArrowRight" : undefined}
+                      onMouseEnter={() => setActiveSlug(capability.slug)}
+                      onFocus={() => setActiveSlug(capability.slug)}
+                      onKeyDown={(event) => {
+                        if (event.key !== "ArrowRight" || !hasVideo) return;
+                        const speaker = previewRef.current?.querySelector<HTMLButtonElement>(
+                          `[data-preview="${capability.slug}"] button`,
+                        );
+                        if (!speaker) return;
+                        event.preventDefault();
+                        speaker.focus();
+                      }}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setActiveSlug(capability.slug);
+                        // ponowne kliknięcie wybranej usługi pokazuje znowu wszystkie realizacje
+                        setSelectedCapability((current) => (current === capability.slug ? null : capability.slug));
+                        const target = window.matchMedia("(min-width: 48rem)").matches
+                          ? document.getElementById(REALISATION_INDEX_ID)
+                          : previewRef.current;
+                        target?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                    >
+                      {capability.navLabel}
+                    </TextLink>
+                  </li>
+                );
+              })}
             </ul>
 
             {/* przykładowa realizacja z zakresu, na który najechano — karty się przenikają, bez czekania na wyjście poprzedniej */}
@@ -292,6 +295,7 @@ export default function RealisationsContent({ realisations }: { realisations: Re
               <AnimatePresence initial={false}>
                 <motion.div
                   key={activeSlug}
+                  data-preview={activeSlug}
                   className="absolute inset-0 flex items-center justify-center md:justify-end"
                   initial={{ opacity: 0, y: -10, scale: 0.97, rotate: (featuredWork[activeSlug]?.rotate ?? 0) - 2 }}
                   animate={{ opacity: 1, y: 0, scale: 1, rotate: featuredWork[activeSlug]?.rotate ?? 0 }}

@@ -46,7 +46,7 @@ export const featuredWork: Record<string, FeaturedWork> = {
   pozycjonowanie: {
     category: "SEO",
     client: "RN Serwis Elektroniki",
-    summary: "Poprawa widoczności strony pod zprecyzowane wyszukiwanie",
+    summary: "Poprawa widoczności strony pod konkretne wyszukiwanie",
     year: "2026",
     orientation: "landscape",
     rotate: 2,

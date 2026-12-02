@@ -6,8 +6,10 @@
  *
  * Przykład: media/realisations/time2run/cover.jpg zasila slot realisations/time2run/cover.
  */
+import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { put } from "@vercel/blob";
 import { contentTypeOf, hasContentVersion, listMedia, slotOf, versionedPathname } from "../../src/lib/blob-media.ts";
@@ -22,6 +24,30 @@ function walk(dir: string): string[] {
     const path = join(dir, name);
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
+}
+
+function convertMov(file: string) {
+  const directory = mkdtempSync(join(tmpdir(), "media-mov-"));
+  const output = join(directory, "video.mp4");
+  try {
+    execFileSync("ffmpeg", [
+      "-nostdin", "-hide_banner", "-loglevel", "error",
+      "-i", file,
+      "-map", "0:V:0", "-map", "0:a:0?",
+      "-vf", "scale=w='min(iw,1920)':h='min(ih,1920)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+      "-c:v", "libx264", "-pix_fmt", "yuv420p",
+      "-c:a", "aac", "-movflags", "+faststart",
+      output,
+    ], { stdio: "inherit" });
+    return readFileSync(output);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new Error("Do konwersji MOV zainstaluj FFmpeg i dodaj go do PATH.", { cause: error });
+    }
+    throw error;
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 async function main() {
@@ -50,24 +76,27 @@ async function main() {
   let failed = 0;
   for (const [slot, { file, pathname, contentType }] of candidates) {
     try {
-      const data = readFileSync(file);
+      const needsConversion = contentType === "video/quicktime";
+      if (needsConversion) console.log(`Konwertuję ${pathname} do MP4…`);
+      const data = needsConversion ? convertMov(file) : readFileSync(file);
+      const uploadPathname = needsConversion ? `${slot}.mp4` : pathname;
       const hash = createHash("sha256").update(data).digest("hex");
-      if (hasContentVersion(current[slot], pathname, hash)) {
+      if (hasContentVersion(current[slot], uploadPathname, hash)) {
         unchanged++;
         continue;
       }
 
-      console.log(`Wgrywam ${pathname} (${(data.length / 1024 / 1024).toFixed(1)} MB)…`);
-      await put(versionedPathname(pathname, hash, randomUUID()), data, {
+      console.log(`Wgrywam ${uploadPathname} (${(data.length / 1024 / 1024).toFixed(1)} MB)…`);
+      await put(versionedPathname(uploadPathname, hash, randomUUID()), data, {
         access: "public",
         token,
         addRandomSuffix: false,
-        contentType,
+        contentType: contentTypeOf(uploadPathname),
         multipart: data.length > 5 * 1024 * 1024,
         cacheControlMaxAge: 60 * 60 * 24 * 30,
       });
       uploaded++;
-      console.log(`✓ ${pathname}`);
+      console.log(`✓ ${uploadPathname}`);
     } catch (error) {
       failed++;
       console.error(`Nie udało się wgrać ${pathname}.`, error);

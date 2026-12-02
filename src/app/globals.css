@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+@custom-variant video-audio-visible {
+  @media (hover: hover) and (pointer: fine) {
+    &:is(:where(.group\/media):has(> [data-video-audio]):hover *, :where(.group\/media):has(> [data-video-audio]:focus-within) *) {
+      @slot;
+    }
+  }
+
+  @media not all and (hover: hover) and (pointer: fine) {
+    &:is(:where(.group\/media):has(> [data-video-audio]) *) {
+      @slot;
+    }
+  }
+}
+
 /*
  * AbstractArt — identyfikacja wizualna (public/reference/AbstractArt_DESIGN.md).
  * Wszystkie style komponentów są pisane klasami Tailwinda w JSX. Tutaj zostają

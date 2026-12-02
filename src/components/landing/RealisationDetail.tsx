@@ -4,6 +4,7 @@ import Footer from "@/src/components/landing/Footer";
 import Navbar from "@/src/components/landing/Navbar";
 import Button from "@/src/components/ui/Button";
 import TextLink from "@/src/components/ui/TextLink";
+import MediaVideo from "@/src/components/ui/MediaVideo";
 import { getCapabilityBySlug } from "@/src/lib/capabilities";
 import type { Realisation } from "@/src/lib/realisations";
 import { isVideo } from "@/src/lib/media";
@@ -63,12 +64,12 @@ export default async function RealisationDetail({ realisation }: { realisation: 
               {gallery.map((file, index) => (
                 <div
                   key={file.pathname}
-                  className={`relative overflow-hidden rounded-[18px] bg-[#3A0A06] ${
+                  className={`group/media relative overflow-hidden rounded-[18px] bg-[#3A0A06] ${
                     gallery.length % 2 === 1 && index === 0 ? "aspect-16/9 sm:col-span-2" : "aspect-4/3"
                   }`}
                 >
                   {isVideo(file) ? (
-                    <video src={file.url} controls playsInline preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+                    <MediaVideo key={file.url} src={file.url} label={`${realisation.title} – film ${index + 1}`} controls />
                   ) : (
                     <Image
                       src={file.url}

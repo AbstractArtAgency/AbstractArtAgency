@@ -1,0 +1,96 @@
+"use client";
+
+import { motion, type MotionValue } from "framer-motion";
+import { Volume2, VolumeX } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+
+type Props = {
+  src: string;
+  label: string;
+  poster?: string;
+  autoPlay?: boolean;
+  controls?: boolean;
+  offsetY?: MotionValue<string>;
+};
+
+export default function MediaVideo({ src, label, poster, autoPlay = false, controls = false, offsetY }: Props) {
+  const player = useRef<HTMLVideoElement>(null);
+  const [sound, setSound] = useState({ muted: true, volume: 1 });
+  const [volumeUsesDeviceControls, setVolumeUsesDeviceControls] = useState(false);
+  const silent = sound.muted || sound.volume === 0;
+  const volumePercent = silent ? 0 : Math.round(sound.volume * 100);
+  const Speaker = silent ? VolumeX : Volume2;
+
+  const attachPlayer = useCallback((video: HTMLVideoElement | null) => {
+    player.current = video;
+    if (!video) return;
+
+    const previous = video.volume;
+    const test = previous === 0.5 ? 0.75 : 0.5;
+    video.volume = test;
+    setVolumeUsesDeviceControls(video.volume !== test);
+    video.volume = previous;
+  }, []);
+
+  function setVolume(volume: number) {
+    const video = player.current;
+    if (!video) return;
+
+    if (volume > 0 && !volumeUsesDeviceControls) video.volume = volume;
+    video.muted = volume === 0;
+    setSound({ muted: video.muted, volume: video.volume });
+    if (autoPlay && !video.muted && video.paused) {
+      void video.play().catch(() => {});
+    }
+  }
+
+  return (
+    <>
+      <motion.video
+        ref={attachPlayer}
+        src={src}
+        poster={poster}
+        aria-label={controls ? label : undefined}
+        aria-hidden={controls ? undefined : true}
+        autoPlay={autoPlay}
+        loop={autoPlay}
+        muted={sound.muted}
+        controls={controls}
+        playsInline
+        preload="metadata"
+        style={offsetY ? { y: offsetY } : undefined}
+        className={`absolute inset-0 h-full w-full object-cover${offsetY ? " pointer-events-none -z-1 will-change-transform" : ""}`}
+        onVolumeChange={({ currentTarget: video }) => {
+          setSound({ muted: video.muted, volume: video.volume });
+        }}
+      />
+      <div
+        data-video-audio=""
+        className={`pointer-events-none absolute left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-1 rounded-full bg-coal/75 pr-1 text-bone opacity-0 shadow-lg shadow-black/50 motion-safe:transition-opacity
+          video-audio-visible:pointer-events-auto video-audio-visible:opacity-100
+          ${controls ? "bottom-12" : "bottom-3"}`}
+      >
+        <button
+          type="button"
+          aria-label={`${silent ? "Włącz dźwięk" : "Wycisz"} – ${label}`}
+          onClick={() => setVolume(silent ? sound.volume || 1 : 0)}
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bone"
+        >
+          <Speaker aria-hidden="true" size={20} className="drop-shadow-sm" />
+        </button>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={volumePercent}
+          disabled={volumeUsesDeviceControls}
+          aria-label={`Głośność – ${label}`}
+          aria-valuetext={`${volumePercent}%`}
+          title={volumeUsesDeviceControls ? "Użyj przycisków głośności urządzenia" : undefined}
+          onChange={(event) => setVolume(event.currentTarget.valueAsNumber / 100)}
+          className="mr-3 h-11 w-20 cursor-pointer accent-bone scheme-dark focus-visible:outline-2 focus-visible:outline-bone disabled:cursor-default disabled:opacity-50"
+        />
+      </div>
+    </>
+  );
+}

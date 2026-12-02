@@ -7,6 +7,7 @@ import { useMedia } from "./MediaProvider";
 import { useRef } from "react";
 import { ArrowUpRight, Asterisk, GlobeRings, SparkLine } from "./Brand";
 import Button from "@/src/components/ui/Button";
+import MediaVideo from "@/src/components/ui/MediaVideo";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -27,7 +28,7 @@ export default function Hero() {
     <section
       ref={ref}
       id="top"
-      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[#160604] px-gutter pt-[108px] pb-10 text-bone after:pointer-events-none after:absolute after:inset-0 after:z-0 after:bg-noise after:opacity-16 after:mix-blend-overlay"
+      className="group/media relative isolate flex min-h-svh flex-col overflow-hidden bg-[#160604] px-gutter pt-[108px] pb-10 text-bone after:pointer-events-none after:absolute after:inset-0 after:z-0 after:bg-noise after:opacity-16 after:mix-blend-overlay"
     >
       {/* tło: zdjęcie lub film z Vercel Blob `home/hero` (np. home/hero.jpg / home/hero.mp4), inaczej domyślny gradient */}
       <motion.div
@@ -35,21 +36,13 @@ export default function Hero() {
         style={{ y: bgY }}
         className="pointer-events-none absolute inset-0 -z-1 overflow-hidden bg-hero bg-cover bg-center will-change-transform"
       >
-        {heroMedia &&
-          (isVideo(heroMedia) ? (
-            <video
-              src={heroMedia.url}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          ) : (
-            <Image src={heroMedia.url} alt="" fill preload sizes="100vw" className="object-cover" />
-          ))}
+        {heroMedia && !isVideo(heroMedia) && (
+          <Image src={heroMedia.url} alt="" fill preload sizes="100vw" className="object-cover" />
+        )}
       </motion.div>
+      {heroMedia && isVideo(heroMedia) && (
+        <MediaVideo key={heroMedia.url} src={heroMedia.url} label="Film na stronie głównej" autoPlay offsetY={bgY} />
+      )}
 
       <motion.div
         initial={{ opacity: 0, y: -10 }}

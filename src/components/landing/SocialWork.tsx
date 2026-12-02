@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "./Brand";
 import TextLink from "@/src/components/ui/TextLink";
+import MediaVideo from "@/src/components/ui/MediaVideo";
 import Image from "next/image";
 import { isVideo } from "@/src/lib/media";
 import { useMedia } from "./MediaProvider";
@@ -76,20 +77,16 @@ export default function SocialWork() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="relative h-[420px] overflow-hidden rounded-[18px] sm:h-[480px] md:h-[560px]"
+              className="group/media relative h-[420px] overflow-hidden rounded-[18px] sm:h-[480px] md:h-[560px]"
               style={{ background: work.fallback }}
             >
               {work.media && isVideo(work.media) ? (
-                <video
-                  aria-hidden="true"
+                <MediaVideo
+                  key={work.media.url}
                   src={work.media.url}
+                  label={work.client}
                   poster={work.poster}
                   autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  className="absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
                 <Image
@@ -100,7 +97,7 @@ export default function SocialWork() {
                   className="object-cover"
                 />
               )}
-              <div className="absolute inset-0 flex flex-col justify-between p-6 text-bone text-shadow-md text-shadow-coal/45 sm:p-7">
+              <div className="absolute inset-0 flex flex-col justify-between p-6 text-bone text-shadow-md text-shadow-coal/45 motion-safe:transition-[padding-bottom] sm:p-7 video-audio-visible:pb-16">
                 <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.1em]">
                   <span>{work.category}</span>
                   <span>{work.year}</span>

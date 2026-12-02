@@ -60,9 +60,11 @@ npm run media:upload
 
 Skrypt publikuje zmienione pliki pod nowymi adresami i na końcu pokazuje liczbę wgranych plików, pominiętych kopii i błędów. Odśwież stronę po zakończeniu komendy. Lokalny serwer deweloperski czyta aktualny spis z `src/lib/media-manifest.json`, który komenda zapisuje po uploadzie.
 
+Pliki MOV wymagają lokalnie zainstalowanego FFmpeg dostępnego w `PATH`. Skrypt automatycznie publikuje je jako MP4 (H.264, z dźwiękiem AAC, jeśli występuje) w tym samym slocie. Zachowuje proporcje i ogranicza dłuższy bok do 1920 px. Na przykład `media/realisations-page/hero-social-media.mov` zasila kartę Social Media w hero strony Realizacje. Oryginał zostaje w folderze `media/`.
+
 Przy zamianie zdjęcia na film zachowaj nazwę bez rozszerzenia, np. zamień `featured/branding.jpg` na `featured/branding.mp4`. Gdy w lokalnym folderze są oba pliki, skrypt wybierze ostatnio modyfikowany. Gdy w Blob są obie wersje, strona użyje ostatnio wgranej.
 
-**Sposób 2 — przez panel Vercel:** nowy plik możesz wgrać w Storage → Blob, nadając mu nazwę zgodną ze slotem. Do podmiany użyj `npm run media:upload`, żeby zdjęcie otrzymało nowy adres. `npm run media:sync` aktualizuje lokalną kopię awaryjną po zmianach w panelu.
+**Sposób 2 — przez panel Vercel:** nowy plik możesz wgrać w Storage → Blob, nadając mu nazwę zgodną ze slotem. W tym trybie wgraj film jako MP4 (H.264). Do podmiany użyj `npm run media:upload`, żeby zdjęcie otrzymało nowy adres. `npm run media:sync` aktualizuje lokalną kopię awaryjną po zmianach w panelu.
 
 ## Usuwanie
 
