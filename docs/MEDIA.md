@@ -1,6 +1,6 @@
 # Zdjęcia i filmy — Vercel Blob
 
-Wszystkie zdjęcia i filmy strony (poza blogiem, który idzie przez Contentful) trzymamy w **Vercel Blob**. Każde miejsce na stronie ma stałą ścieżkę — **slot**. Wystarczy wgrać plik pod tą ścieżką (z dowolnym rozszerzeniem), a pojawi się na stronie. Dopóki pliku nie ma, strona pokazuje gradient marki.
+Zdjęcia i filmy marki, strony głównej oraz kart usług trzymamy w **Vercel Blob**. Okładki i galerie wpisów oraz realizacji po podłączeniu CMS edytujemy w [Contentful](CONTENTFUL.md). Każde miejsce obsługiwane przez Blob ma stałą ścieżkę — **slot**. Wgraj plik pod tą ścieżką, żeby pojawił się na stronie. Dopóki pliku nie ma, strona pokazuje gradient marki.
 
 ## Sloty
 
@@ -11,8 +11,8 @@ Wszystkie zdjęcia i filmy strony (poza blogiem, który idzie przez Contentful) 
 | `home/hero` | tło hero na stronie głównej — **zdjęcie albo film** | poziomy, min. 1920 px; film MP4 bez dźwięku, krótka pętla |
 | `home/social-works/1`, `/2`, `/3` | karty „Realizacje social media” na stronie głównej — **zdjęcie albo film** | pionowe 4:5; film MP4 odtwarza się automatycznie, bez dźwięku, w pętli |
 | `featured/<usługa>` | zdjęcie lub film na karcie danej usługi na stronie Realizacje. Na komputerze najedź na usługę, a na telefonie ją dotknij | social-media, kampanie-ads: pionowe 4:5; branding, strony-www, pozycjonowanie: poziome 16:10 |
-| `realisations/<slug>/cover` | okładka realizacji: tło po hoverze na liście i okładka podstrony | poziome 16:9 |
-| `realisations/<slug>/gallery/<nazwa>` | galeria na podstronie realizacji — **zdjęcia i filmy**, kolejność wg nazwy (01, 02, …) | 4:3; filmy MP4 |
+| `realisations/<slug>/cover` | okładka realizacji przed podłączeniem Contentful: tło po hoverze na liście i okładka podstrony | poziome 16:9 |
+| `realisations/<slug>/gallery/<nazwa>` | galeria realizacji przed podłączeniem Contentful — **zdjęcia i filmy**, kolejność wg nazwy (01, 02, …) | 4:3; filmy MP4 |
 | `realisations-page/avatar-1`, `-2`, `-3` | okrągłe miniatury przy „10+” | kwadrat |
 | `realisations-page/hero-strony-www`, `hero-branding`, `hero-social-media` | zdjęcie lub film w jednej z trzech kart hero strony Realizacje. Jeśli brakuje pliku, karta użyje pliku z `featured/<usługa>` lub gradientu marki | poziome 4:3 |
 | `team/<imie-nazwisko>` | zdjęcie osoby na stronie O nas | pionowe 4:5 |

@@ -77,7 +77,7 @@ export default function SocialWork() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="group/media relative h-[420px] overflow-hidden rounded-[18px] sm:h-[480px] md:h-[560px]"
+              className="group/media video-frame relative h-[420px] sm:h-[480px] md:h-[560px]"
               style={{ background: work.fallback }}
             >
               {work.media && isVideo(work.media) ? (

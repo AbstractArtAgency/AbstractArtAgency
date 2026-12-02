@@ -1,32 +1,49 @@
 /**
- * Zakłada w Contentful typ „Wpis na blogu” i wgrywa przykładowe wpisy (z src/lib/blog.ts).
+ * Zakłada modele bloga i realizacji w Contentful. Opcjonalnie publikuje treści z repozytorium.
  *
  * Uruchomienie (Node 22.18+ / 24 — obsługuje TypeScript bez kompilacji):
- *   CONTENTFUL_SPACE_ID=... CONTENTFUL_MANAGEMENT_TOKEN=... npm run contentful:seed
+ *   npm run contentful:seed -- --model-only
  *   (opcjonalnie CONTENTFUL_ENVIRONMENT=master, domyślnie master)
  *   --dry-run  pokazuje, co zostanie utworzone, bez wysyłania czegokolwiek
  *
  * Skrypt można uruchamiać wielokrotnie: wpisy mają stałe ID, więc zostaną zaktualizowane, a nie zdublowane.
  * Uwaga: ponowne uruchomienie NADPISZE zmiany zrobione ręcznie w Contentful w tych wpisach.
- * Okładek nie wgrywa — pole okładki zostaje puste, a strona pokazuje wtedy gradient zastępczy.
+ * Pliki okładek i galerii dodaje się w panelu Contentful.
  */
-import { getPosts, type BlogBlock } from "../../src/lib/blog.ts";
-import { contentTypes } from "./model.ts";
+import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
+import { getLocalPosts, type BlogBlock } from "../../src/lib/blog.ts";
+import { localRealisations } from "../../src/lib/realisations.ts";
+import { contentTypes, type FieldDef } from "./model.ts";
 
 const DRY_RUN = process.argv.includes("--dry-run");
-const SPACE = process.env.CONTENTFUL_SPACE_ID;
-const TOKEN = process.env.CONTENTFUL_MANAGEMENT_TOKEN;
-const ENV = process.env.CONTENTFUL_ENVIRONMENT ?? "master";
+const MODEL_ONLY = process.argv.includes("--model-only");
+const INCLUDE_REALISATIONS = process.argv.includes("--with-realisations");
+const envFile = new URL("../../.env.local", import.meta.url);
+const localEnv: Record<string, string> = (() => {
+  try {
+    return parseEnv(readFileSync(envFile, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+    throw error;
+  }
+})();
+const setting = (key: string) => process.env[key]?.trim() || localEnv[key]?.trim();
+const SPACE = setting("CONTENTFUL_SPACE_ID");
+const TOKEN = setting("CONTENTFUL_MANAGEMENT_TOKEN");
+const ENV = setting("CONTENTFUL_ENVIRONMENT") ?? "master";
 
 if (!DRY_RUN && (!SPACE || !TOKEN)) {
-  console.error("Brak CONTENTFUL_SPACE_ID lub CONTENTFUL_MANAGEMENT_TOKEN. Zobacz docs/CONTENTFUL.md.");
+  const missing = [!SPACE && "CONTENTFUL_SPACE_ID", !TOKEN && "CONTENTFUL_MANAGEMENT_TOKEN"].filter(Boolean);
+  console.error(`Brak wartości: ${missing.join(", ")}. Uzupełnij plik .env.local w katalogu projektu. Zobacz docs/CONTENTFUL.md.`);
   process.exit(1);
 }
 
-const BASE = `https://api.contentful.com/spaces/${SPACE}/environments/${ENV}`;
+const HOST = setting("CONTENTFUL_REGION") === "eu" ? "api.eu.contentful.com" : "api.contentful.com";
+const BASE = `https://${HOST}/spaces/${encodeURIComponent(SPACE ?? "")}/environments/${encodeURIComponent(ENV)}`;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-type CmaResponse = { sys: { version: number }; items?: { code: string; default: boolean }[] };
+type CmaResponse = { sys: { version: number }; fields?: FieldDef[]; items?: { code: string; default: boolean }[] };
 
 async function cma(path: string, init: RequestInit = {}, attempt = 0): Promise<CmaResponse | null> {
   await sleep(160); // darmowy plan: ok. 7 zapytań/s do Management API
@@ -42,8 +59,11 @@ async function cma(path: string, init: RequestInit = {}, attempt = 0): Promise<C
     await sleep(1000 * (attempt + 1));
     return cma(path, init, attempt + 1);
   }
-  if (res.status === 404) return null;
+  if (res.status === 404 && (!init.method || init.method === "GET")) return null;
   const body = await res.json().catch(() => ({}));
+  if (res.status === 401 && body.sys?.id === "OrganizationAccessGrantRequired") {
+    throw new Error("Contentful wymaga autoryzacji tokenu CMA. W Settings → CMA tokens kliknij Authorize przy organizacji wybranego Space.");
+  }
   if (!res.ok) throw new Error(`${init.method ?? "GET"} ${path} → ${res.status}: ${JSON.stringify(body)}`);
   return body as CmaResponse;
 }
@@ -88,10 +108,12 @@ function richText(blocks: BlogBlock[]) {
 async function upsertContentType(def: (typeof contentTypes)[number]) {
   if (DRY_RUN) return console.log(`[typ] ${def.id}`);
   const existing = await cma(`/content_types/${def.id}`);
+  const fields = new Map((existing?.fields ?? []).map((field) => [field.id, field]));
+  for (const field of def.fields) fields.set(field.id, { ...fields.get(field.id), ...field });
   const saved = (await cma(`/content_types/${def.id}`, {
     method: "PUT",
     headers: existing ? { "X-Contentful-Version": String(existing.sys.version) } : {},
-    body: JSON.stringify({ name: def.name, description: def.description, displayField: def.displayField, fields: def.fields }),
+    body: JSON.stringify({ name: def.name, description: def.description, displayField: def.displayField, fields: [...fields.values()] }),
   }))!;
   await cma(`/content_types/${def.id}/published`, {
     method: "PUT",
@@ -125,19 +147,25 @@ async function publishEntry(id: string) {
 
 // ---------- treści ----------
 
-async function buildEntries() {
-  const posts = await getPosts();
-  for (const post of posts) {
+function buildEntries() {
+  for (const post of getLocalPosts()) {
     add(`post-${post.slug}`, "blogPost", {
       slug: post.slug,
       title: post.title,
       excerpt: post.excerpt,
       category: post.category,
-      date: post.date,
+      date: `${post.date}T12:00:00Z`,
       readingTime: post.readingTime,
       author: post.author,
       body: richText(post.body),
     });
+  }
+
+  if (INCLUDE_REALISATIONS) {
+    for (const item of localRealisations.filter(({ slug }) => !slug.startsWith("przyklad-"))) {
+      const { slug, title, client, capability, year, summary, url } = item;
+      add(`realisation-${slug}`, "realisation", { slug, title, client, capability, year: Number(year), summary, url });
+    }
   }
 }
 
@@ -168,10 +196,10 @@ async function main() {
     console.log(`Space ${SPACE} / ${ENV}, domyślny język: ${LOCALE}`);
   }
 
-  for (const def of contentTypes) await upsertContentType(def);
-
-  await buildEntries();
+  if (!MODEL_ONLY) buildEntries();
   validate();
+
+  for (const def of contentTypes) await upsertContentType(def);
   // najpierw zapis wszystkich (linki mogą wskazywać na wpisy tworzone później), potem publikacja
   for (const entry of entries) await upsertEntry(entry);
   for (const entry of entries) await publishEntry(entry.id);

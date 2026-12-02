@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@custom-variant video-touch {
+  @media not all and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
+
 @custom-variant video-audio-visible {
   @media (hover: hover) and (pointer: fine) {
     &:is(:where(.group\/media):has(> [data-video-audio]):hover *, :where(.group\/media):has(> [data-video-audio]:focus-within) *) {
@@ -8,10 +14,23 @@
   }
 
   @media not all and (hover: hover) and (pointer: fine) {
-    &:is(:where(.group\/media):has(> [data-video-audio]) *) {
+    &:is(:where(.group\/media):has(> [data-video-audio][data-open]) *) {
       @slot;
     }
   }
+}
+
+@utility video-frame {
+  --video-frame-radius: 18px;
+  border-radius: var(--video-frame-radius);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@utility video-surface {
+  --video-radius: var(--video-surface-radius, var(--video-frame-radius, 0px));
+  border-radius: var(--video-radius);
+  clip-path: inset(0 round var(--video-radius));
 }
 
 /*

@@ -1,43 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { formatPostDate, type BlogPost } from "@/src/lib/blog";
+import { formatPostDate, type BlogSummary } from "@/src/lib/blog";
 import { HoverFill, setOrigin } from "@/src/components/ui/Button";
 import { ArrowUpRight } from "./Brand";
 import { useMedia } from "./MediaProvider";
+import EditorialMedia from "./EditorialMedia";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 /** Karta wpisu w stylu kart realizacji: gradient/okładka, kategoria i data u góry, tytuł na dole. */
-function PostCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
+function PostCard({ post, featured = false }: { post: BlogSummary; featured?: boolean }) {
   const { brandImage } = useMedia();
   return (
-    <Link
-      href={`/blog/${post.slug}`}
-      className={`group relative isolate flex overflow-hidden rounded-[18px] bg-[#3A0A06] text-bone shadow-[0_30px_60px_rgba(14,9,7,0.2)] ${
+    <div
+      className={`group group/media video-frame relative isolate flex bg-[#3A0A06] text-bone shadow-[0_30px_60px_rgba(14,9,7,0.2)] ${
         featured ? "min-h-[420px] md:min-h-[520px]" : "aspect-4/5"
       }`}
     >
-      <Image
-        src={post.cover ?? brandImage(post.fallback)}
-        alt={post.cover ? post.title : ""}
-        fill
+      <EditorialMedia
+        file={post.cover}
+        fallback={brandImage(post.fallback)}
+        label={post.title}
+        playback="loop"
         sizes={featured ? "(min-width: 1152px) 1104px, 100vw" : "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"}
         className="-z-1 object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
       />
-      <div className="pointer-events-none absolute inset-0 -z-1 bg-noise opacity-20 mix-blend-overlay" />
-      <div className="pointer-events-none absolute inset-0 -z-1 bg-linear-to-t from-coal/60 via-transparent to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-noise opacity-20 mix-blend-overlay" />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-coal/60 via-transparent to-transparent" />
 
-      <div className={`flex w-full flex-col justify-between ${featured ? "p-6 md:p-10" : "p-5 lg:p-6"}`}>
-        <div className="flex justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em]">
+      <Link
+        href={`/blog/${post.slug}`}
+        className={`relative z-2 flex w-full flex-col justify-between motion-safe:transition-[padding-bottom] video-touch:group-has-[video]/media:pointer-events-none video-audio-visible:pb-16 ${featured ? "p-6 md:p-10" : "p-5 lg:p-6"}`}
+      >
+        <div className="flex justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] video-touch:pointer-events-auto">
           <span>{post.category}</span>
           <span>{formatPostDate(post.date)}</span>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 video-touch:pointer-events-auto">
           {featured && (
             <span className="w-fit bg-ember px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-bone">
               Najnowszy wpis
@@ -60,13 +63,13 @@ function PostCard({ post, featured = false }: { post: BlogPost; featured?: boole
             </span>
           </span>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </div>
   );
 }
 
 /** Strona główna bloga: plakatowy nagłówek, najnowszy wpis, filtr kategorii i siatka wpisów. */
-export default function BlogIndex({ posts }: { posts: BlogPost[] }) {
+export default function BlogIndex({ posts }: { posts: BlogSummary[] }) {
   const [category, setCategory] = useState<string | null>(null);
   const [featured, ...rest] = posts;
   const categories = Array.from(new Set(posts.map((post) => post.category)));

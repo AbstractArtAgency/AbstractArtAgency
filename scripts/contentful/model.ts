@@ -1,6 +1,5 @@
 /**
- * Model treści Contentful — tylko blog (zdjęcia i filmy reszty strony są w Vercel Blob, docs/MEDIA.md).
- * Opis po ludzku: docs/CONTENTFUL.md. Skrypt seed.ts zakłada ten typ w Contentful.
+ * Model treści bloga i realizacji. Konfiguracja: docs/CONTENTFUL.md.
  */
 
 type Validation = Record<string, unknown>;
@@ -28,17 +27,23 @@ const slug = (): FieldDef => text("slug", "Slug (adres URL)", true, [
   { unique: true },
   { regexp: { pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }, message: "Tylko małe litery, cyfry i myślniki" },
 ]);
-const image = (id: string, name: string, required = false): FieldDef => ({
-  id,
-  name,
+const mediaTypes = [{ linkMimetypeGroup: ["image", "video"] }];
+const cover = (): FieldDef => ({
+  id: "cover",
+  name: "Główne zdjęcie lub film",
   type: "Link",
   linkType: "Asset",
-  required,
-  validations: [{ linkMimetypeGroup: ["image"] }],
+  validations: mediaTypes,
 });
-const int = (id: string, name: string, required = false): FieldDef => ({ id, name, type: "Integer", required });
+const gallery = (): FieldDef => ({
+  id: "gallery",
+  name: "Galeria zdjęć i filmów",
+  type: "Array",
+  items: { type: "Link", linkType: "Asset", validations: mediaTypes },
+});
 
 export const BLOG_CATEGORIES = ["Social Media", "Strony WWW", "Pozycjonowanie", "Kampanie Ads", "Branding", "Inne"];
+const CAPABILITIES = ["social-media", "strony-www", "pozycjonowanie", "kampanie-ads", "branding"];
 
 export const contentTypes: ContentTypeDef[] = [
   {
@@ -52,10 +57,28 @@ export const contentTypes: ContentTypeDef[] = [
       longText("excerpt", "Zajawka (lista + opis w Google)", true),
       text("category", "Kategoria", true, [{ in: BLOG_CATEGORIES }]),
       { id: "date", name: "Data publikacji", type: "Date", required: true },
-      int("readingTime", "Czas czytania (min)"),
+      { id: "readingTime", name: "Czas czytania (min)", type: "Integer", validations: [{ range: { min: 1 } }] },
       text("author", "Autor (imię i nazwisko)"),
-      image("cover", "Okładka"),
+      cover(),
+      gallery(),
       { id: "body", name: "Treść", type: "RichText", required: true },
+    ],
+  },
+  {
+    id: "realisation",
+    name: "Realizacja",
+    description: "Realizacja na liście /realisations i podstronie /realisations/[slug].",
+    displayField: "title",
+    fields: [
+      slug(),
+      text("title", "Tytuł", true),
+      text("client", "Klient", true),
+      text("capability", "Usługa", true, [{ in: CAPABILITIES }]),
+      { id: "year", name: "Rok", type: "Integer", required: true, validations: [{ range: { min: 1900, max: 9999 } }] },
+      longText("summary", "Opis realizacji i efektów", true),
+      text("url", "Adres projektu na żywo", false, [{ regexp: { pattern: "^https?://\\S+$" } }]),
+      cover(),
+      gallery(),
     ],
   },
 ];

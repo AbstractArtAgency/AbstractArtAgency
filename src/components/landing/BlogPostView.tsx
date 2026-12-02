@@ -1,10 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
+import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
+import { INLINES } from "@contentful/rich-text-types";
 import Button from "@/src/components/ui/Button";
 import TextLink from "@/src/components/ui/TextLink";
-import { formatPostDate, type BlogBlock, type BlogPost } from "@/src/lib/blog";
+import { formatPostDate, type BlogBlock, type BlogPost, type BlogSummary } from "@/src/lib/blog";
 import { ArrowUpRight } from "./Brand";
 import { getMedia } from "@/src/lib/media.server";
+import EditorialGallery from "./EditorialGallery";
+import EditorialMedia from "./EditorialMedia";
 
 function Block({ block }: { block: BlogBlock }) {
   switch (block.type) {
@@ -36,8 +39,7 @@ function Block({ block }: { block: BlogBlock }) {
   }
 }
 
-/** Podstrona wpisu. Treść (bloki) docelowo z Contentful Rich Text. */
-export default async function BlogPostView({ post, more }: { post: BlogPost; more: BlogPost[] }) {
+export default async function BlogPostView({ post, more }: { post: BlogPost; more: BlogSummary[] }) {
   const { brandImage } = await getMedia();
   return (
     <>
@@ -64,22 +66,34 @@ export default async function BlogPostView({ post, more }: { post: BlogPost; mor
             <p className="m-0 mt-6 text-lg leading-relaxed text-ink-soft md:text-xl">{post.excerpt}</p>
           </div>
 
-          <div className="relative mt-12 aspect-16/9 overflow-hidden rounded-[18px] bg-[#3A0A06] shadow-[0_30px_60px_rgba(14,9,7,0.2)]">
-            <Image
-              src={post.cover ?? brandImage(post.fallback)}
-              alt={post.cover ? post.title : ""}
-              fill
+          <div className="group/media video-frame relative mt-12 aspect-16/9 bg-[#3A0A06] shadow-[0_30px_60px_rgba(14,9,7,0.2)]">
+            <EditorialMedia
+              file={post.cover}
+              fallback={brandImage(post.fallback)}
+              label={post.title}
               preload
               sizes="(min-width: 1152px) 1104px, 100vw"
-              className="object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-noise opacity-20 mix-blend-overlay" />
           </div>
 
           <div className="mx-auto mt-14 flex max-w-2xl flex-col gap-6">
-            {post.body.map((block, index) => (
+            {Array.isArray(post.body) ? post.body.map((block, index) => (
               <Block key={index} block={block} />
-            ))}
+            )) : (
+              <div className="space-y-6 text-lg leading-relaxed text-ink-soft [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-[3px] [&_blockquote]:border-ember [&_blockquote]:pl-6 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-ink [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-ink [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6">
+                {documentToReactComponents(post.body, {
+                  renderNode: {
+                    [INLINES.HYPERLINK]: (node, children) => {
+                      const href = node.data.uri;
+                      return typeof href === "string" && /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(href)
+                        ? <a href={href}>{children}</a>
+                        : children;
+                    },
+                  },
+                })}
+              </div>
+            )}
 
             <div className="mt-8 flex items-center justify-between gap-4 border-t border-ink/15 pt-6">
               <div className="flex flex-col gap-1">
@@ -91,6 +105,7 @@ export default async function BlogPostView({ post, more }: { post: BlogPost; mor
               </Button>
             </div>
           </div>
+          <EditorialGallery files={post.gallery} title={post.title} />
         </div>
       </article>
 

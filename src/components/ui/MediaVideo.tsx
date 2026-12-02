@@ -2,7 +2,7 @@
 
 import { motion, type MotionValue } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 type Props = {
   src: string;
@@ -15,11 +15,26 @@ type Props = {
 
 export default function MediaVideo({ src, label, poster, autoPlay = false, controls = false, offsetY }: Props) {
   const player = useRef<HTMLVideoElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const audioId = useId();
+  const [audioOpen, setAudioOpen] = useState(false);
   const [sound, setSound] = useState({ muted: true, volume: 1 });
   const [volumeUsesDeviceControls, setVolumeUsesDeviceControls] = useState(false);
   const silent = sound.muted || sound.volume === 0;
   const volumePercent = silent ? 0 : Math.round(sound.volume * 100);
   const Speaker = silent ? VolumeX : Volume2;
+
+  useEffect(() => {
+    const group = trigger.current?.parentElement;
+    if (!audioOpen || !group) return;
+
+    function dismissOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !group?.contains(event.target)) setAudioOpen(false);
+    }
+
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, [audioOpen]);
 
   const attachPlayer = useCallback((video: HTMLVideoElement | null) => {
     player.current = video;
@@ -59,15 +74,27 @@ export default function MediaVideo({ src, label, poster, autoPlay = false, contr
         playsInline
         preload="metadata"
         style={offsetY ? { y: offsetY } : undefined}
-        className={`absolute inset-0 h-full w-full object-cover${offsetY ? " pointer-events-none -z-1 will-change-transform" : ""}`}
+        className={`video-surface absolute inset-0 h-full w-full object-cover${offsetY ? " pointer-events-none -z-1 will-change-transform" : ""}`}
         onVolumeChange={({ currentTarget: video }) => {
           setSound({ muted: video.muted, volume: video.volume });
         }}
       />
-      <div
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={audioOpen}
+        aria-controls={audioId}
+        aria-label={`${audioOpen ? "Ukryj" : "Pokaż"} sterowanie dźwiękiem – ${label}`}
+        onClick={() => setAudioOpen((open) => !open)}
+        className={`absolute inset-x-0 top-0 z-1 hidden touch-manipulation rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bone video-touch:block
+          ${controls ? "bottom-12" : "bottom-0"} ${controls && audioOpen ? "pointer-events-none" : ""}`}
+      />
+      <span
+        id={audioId}
         data-video-audio=""
+        data-open={audioOpen ? "" : undefined}
         className={`pointer-events-none absolute left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-1 rounded-full bg-coal/75 pr-1 text-bone opacity-0 shadow-lg shadow-black/50 motion-safe:transition-opacity
-          video-audio-visible:pointer-events-auto video-audio-visible:opacity-100
+          video-touch:invisible video-audio-visible:visible video-audio-visible:pointer-events-auto video-audio-visible:opacity-100
           ${controls ? "bottom-12" : "bottom-3"}`}
       >
         <button
@@ -90,7 +117,7 @@ export default function MediaVideo({ src, label, poster, autoPlay = false, contr
           onChange={(event) => setVolume(event.currentTarget.valueAsNumber / 100)}
           className="mr-3 h-11 w-20 cursor-pointer accent-bone scheme-dark focus-visible:outline-2 focus-visible:outline-bone disabled:cursor-default disabled:opacity-50"
         />
-      </div>
+      </span>
     </>
   );
 }

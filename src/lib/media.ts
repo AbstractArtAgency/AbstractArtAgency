@@ -1,5 +1,6 @@
 import type { MediaFile, MediaManifest } from "./blob-media";
 export type { MediaFile, MediaManifest } from "./blob-media";
+export type ContentMedia = MediaFile & { alt?: string };
 
 export const isVideo = (file: MediaFile) => file.contentType.startsWith("video/");
 

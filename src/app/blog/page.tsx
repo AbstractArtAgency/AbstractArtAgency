@@ -3,7 +3,7 @@ import BlogIndex from "@/src/components/landing/BlogIndex";
 import Contact from "@/src/components/landing/Contact";
 import Footer from "@/src/components/landing/Footer";
 import Navbar from "@/src/components/landing/Navbar";
-import { getPosts } from "@/src/lib/blog";
+import { getPosts } from "@/src/lib/blog.server";
 import { MediaProvider } from "@/src/components/landing/MediaProvider";
 import { getMediaManifest } from "@/src/lib/media.server";
 

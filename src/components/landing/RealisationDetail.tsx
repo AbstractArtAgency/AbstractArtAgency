@@ -1,21 +1,17 @@
-import Image from "next/image";
 import Contact from "@/src/components/landing/Contact";
 import Footer from "@/src/components/landing/Footer";
 import Navbar from "@/src/components/landing/Navbar";
 import Button from "@/src/components/ui/Button";
 import TextLink from "@/src/components/ui/TextLink";
-import MediaVideo from "@/src/components/ui/MediaVideo";
 import { getCapabilityBySlug } from "@/src/lib/capabilities";
 import type { Realisation } from "@/src/lib/realisations";
-import { isVideo } from "@/src/lib/media";
-import { getMedia } from "@/src/lib/media.server";
 import { ArrowUpRight } from "./Brand";
+import EditorialGallery from "./EditorialGallery";
+import EditorialMedia from "./EditorialMedia";
+import RealisationDescription from "./RealisationDescription";
 
-/** Podstrona pojedynczej realizacji. Treść case study dojdzie z Contentful. */
-export default async function RealisationDetail({ realisation }: { realisation: Realisation }) {
-  const { mediaList } = await getMedia();
+export default function RealisationDetail({ realisation }: { realisation: Realisation }) {
   const capability = getCapabilityBySlug(realisation.capability);
-  const gallery = mediaList(`realisations/${realisation.slug}/gallery`);
   const meta = [
     { label: "Klient", value: realisation.client },
     { label: "Zakres", value: capability?.title ?? realisation.capability },
@@ -36,53 +32,27 @@ export default async function RealisationDetail({ realisation }: { realisation: 
             ← Wszystkie realizacje
           </TextLink>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
-            <span className="rounded-full border border-ink/30 px-3 py-1 text-ink">{capability?.navLabel}</span>
-            <span>{realisation.year}</span>
-          </div>
-
-          <h1 className="m-0 mt-6 max-w-4xl font-display text-4xl font-extrabold font-stretch-110% uppercase leading-[0.92] tracking-display text-ink sm:text-6xl md:text-7xl">
+          <h1 className="m-0 mt-8 max-w-4xl font-display text-4xl font-extrabold font-stretch-110% uppercase leading-[0.92] tracking-display text-ink sm:text-6xl md:text-7xl">
             {realisation.title}
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft md:text-lg">{realisation.summary}</p>
-
-          <div className="relative mt-12 aspect-16/9 overflow-hidden rounded-[18px] bg-[#3A0A06] shadow-[0_30px_60px_rgba(14,9,7,0.25)]">
-            <Image
-              src={realisation.cover ?? realisation.fallback}
-              alt={realisation.cover ? realisation.title : ""}
-              fill
+          <div className="group/media video-frame relative mt-6 aspect-16/9 bg-[#3A0A06] shadow-[0_30px_60px_rgba(14,9,7,0.25)] md:mt-8">
+            <EditorialMedia
+              file={realisation.cover}
+              fallback={realisation.fallback}
+              label={realisation.title}
               preload
               sizes="(min-width: 1152px) 1104px, 100vw"
-              className="object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-noise opacity-20 mix-blend-overlay" />
           </div>
 
-          {/* galeria z Vercel Blob: realisations/<slug>/gallery/* (zdjęcia i filmy, kolejność wg nazwy pliku) */}
-          {gallery.length > 0 && (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {gallery.map((file, index) => (
-                <div
-                  key={file.pathname}
-                  className={`group/media relative overflow-hidden rounded-[18px] bg-[#3A0A06] ${
-                    gallery.length % 2 === 1 && index === 0 ? "aspect-16/9 sm:col-span-2" : "aspect-4/3"
-                  }`}
-                >
-                  {isVideo(file) ? (
-                    <MediaVideo key={file.url} src={file.url} label={`${realisation.title} – film ${index + 1}`} controls />
-                  ) : (
-                    <Image
-                      src={file.url}
-                      alt={`${realisation.title} — zdjęcie ${index + 1}`}
-                      fill
-                      sizes="(min-width: 1152px) 552px, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover"
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
+            <span className="rounded-full border border-ink/30 px-3 py-1 text-ink">{capability?.navLabel}</span>
+            <span>{realisation.year}</span>
+          </div>
+          <RealisationDescription markdown={realisation.summary} />
+
+          <EditorialGallery files={realisation.gallery} title={realisation.title} />
 
           <dl className="m-0 mt-12 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-8 gap-y-6">
             {meta.map(({ label, value }) => (

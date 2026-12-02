@@ -4,16 +4,9 @@ import BlogPostView from "@/src/components/landing/BlogPostView";
 import Contact from "@/src/components/landing/Contact";
 import Footer from "@/src/components/landing/Footer";
 import Navbar from "@/src/components/landing/Navbar";
-import { getPostBySlug, getPosts } from "@/src/lib/blog";
+import { getPostBySlug, getPosts } from "@/src/lib/blog.server";
 
 type Props = { params: Promise<{ slug: string }> };
-
-export const dynamicParams = false;
-
-export async function generateStaticParams() {
-  const posts = await getPosts();
-  return posts.map((post) => ({ slug: post.slug }));
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

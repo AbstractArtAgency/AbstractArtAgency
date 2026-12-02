@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { capabilities } from "@/src/lib/capabilities";
-import type { Realisation } from "@/src/lib/realisations";
+import type { RealisationSummary } from "@/src/lib/realisations";
 import { ArrowUpRight } from "./Brand";
+import EditorialMedia from "./EditorialMedia";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -14,17 +14,17 @@ export const REALISATION_INDEX_ID = "wybrane-realizacje";
 
 /**
  * (02) Wybrane realizacje: lista filtrowana usługą wybraną w liście (01) — ponowne kliknięcie zdejmuje filtr.
- * Hover na pozycji podmienia tło sekcji na zdjęcie z realizacji; kliknięcie → /realisations/[slug].
+ * Hover lub fokus na pozycji podmienia tło sekcji na główne medium realizacji.
  */
 export default function RealisationIndex({
   realisations,
   selected,
 }: {
-  realisations: Realisation[];
+  realisations: RealisationSummary[];
   /** slug usługi albo null = wszystkie */
   selected: string | null;
 }) {
-  const [hovered, setHovered] = useState<Realisation | null>(null);
+  const [hovered, setHovered] = useState<RealisationSummary | null>(null);
   const visible = selected ? realisations.filter((item) => item.capability === selected) : realisations;
   const dark = hovered !== null;
 
@@ -33,7 +33,6 @@ export default function RealisationIndex({
       id={REALISATION_INDEX_ID}
       className="relative isolate scroll-mt-(--header-height,96px) overflow-hidden border-t border-line bg-cream bg-paper-grain bg-size-[256px_256px] py-20 md:py-28"
     >
-      {/* tło: zdjęcie realizacji, na którą najechano (do czasu dodania zdjęć — gradient) */}
       <AnimatePresence>
         {hovered && (
           <motion.div
@@ -44,7 +43,7 @@ export default function RealisationIndex({
             transition={{ duration: 0.5, ease }}
             className="pointer-events-none absolute inset-0 -z-1"
           >
-            <Image src={hovered.cover ?? hovered.fallback} alt="" fill sizes="100vw" className="object-cover" />
+            <EditorialMedia file={hovered.cover} fallback={hovered.fallback} label="" sizes="100vw" playback="background" />
             <div className="absolute inset-0 bg-coal/55" />
             <div className="absolute inset-0 bg-noise opacity-20 mix-blend-overlay" />
           </motion.div>

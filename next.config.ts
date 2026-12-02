@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
       },
+      ...["images.ctfassets.net", "images.eu.ctfassets.net", "assets.ctfassets.net", "assets.eu.ctfassets.net",
+        "downloads.ctfassets.net", "downloads.eu.ctfassets.net"].map((hostname) => ({
+        protocol: "https" as const,
+        hostname,
+        pathname: "/**",
+      })),
     ],
   },
 };

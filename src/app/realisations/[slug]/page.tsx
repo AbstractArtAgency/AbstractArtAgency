@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RealisationDetail from "@/src/components/landing/RealisationDetail";
-import { getRealisationBySlug, getRealisationSlugs } from "@/src/lib/realisations";
+import { markdownDescription } from "@/src/lib/markdown";
+import { getRealisationBySlug } from "@/src/lib/realisations.server";
 
 type Props = { params: Promise<{ slug: string }> };
-
-export const dynamicParams = false;
-
-export async function generateStaticParams() {
-  return getRealisationSlugs().map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -17,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!realisation) return {};
   return {
     title: `${realisation.title} - Realizacje AbstractArt`,
-    description: realisation.summary,
+    description: markdownDescription(realisation.summary) ?? realisation.title,
   };
 }
 

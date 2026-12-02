@@ -30,7 +30,7 @@ function InstagramIcon({ className }: { className?: string }) {
 
 const socialLinks = [
   { icon: Code2, href: "https://github.com/AbstractArtAgency", label: "Kod", external: true },
-  { icon: InstagramIcon, href: "#", label: "Instagram" },
+  { icon: InstagramIcon, href: "https://www.instagram.com/abstractartagency/", label: "Instagram" },
   { icon: Globe2, href: "/", label: "Web" },
   { icon: Mail, href: `mailto:${EMAIL}`, label: "E-mail" },
 ];

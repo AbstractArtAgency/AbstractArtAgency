@@ -48,7 +48,7 @@ export default function Hero() {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative z-2 grid grid-cols-2 gap-4 pt-[18px] sm:grid-cols-3 font-mono text-xs uppercase leading-[1.6] tracking-[0.08em] text-bone/72"
+        className="relative z-2 grid grid-cols-2 gap-4 pt-[18px] sm:grid-cols-3 font-mono text-xs uppercase leading-[1.6] tracking-[0.08em] text-bone/72 video-touch:group-has-[video]/media:pointer-events-none"
       >
         <div>AbstractArtAgency.pl</div>
         <div className="hidden sm:block sm:text-center">
@@ -59,7 +59,7 @@ export default function Hero() {
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-2 mx-auto flex w-full max-w-5xl grow flex-col items-center justify-center gap-10 py-14 text-center"
+        className="relative z-2 mx-auto flex w-full max-w-5xl grow flex-col items-center justify-center gap-10 py-14 text-center video-touch:group-has-[video]/media:pointer-events-none"
       >
         <div className="m-0 flex flex-col items-center">
           <motion.h1
@@ -104,11 +104,11 @@ export default function Hero() {
             transition={{ delay: 0.8, duration: 0.6 }}
             className="flex flex-wrap justify-center gap-3"
           >
-            <Button href="/realisations" variant="primary">
+            <Button href="/realisations" variant="primary" className="video-touch:pointer-events-auto">
               Zobacz realizacje
               <ArrowUpRight />
             </Button>
-            <Button href="/contact" variant="ghost">
+            <Button href="/contact" variant="ghost" className="video-touch:pointer-events-auto">
               Umów rozmowę
             </Button>
           </motion.div>
@@ -120,7 +120,7 @@ export default function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.95, duration: 0.6 }}
-        className="relative z-2 hidden grid-cols-2 items-end font-mono text-bone/80 lg:grid"
+        className="pointer-events-none relative z-2 hidden grid-cols-2 items-end font-mono text-bone/80 lg:grid"
       >
         <div className="flex items-center gap-7">
           <div className="text-[15px] leading-normal tracking-[0.12em]">

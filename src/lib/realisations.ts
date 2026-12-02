@@ -1,13 +1,6 @@
-import type { StaticImageData } from "next/image";
-import type { BrandImage } from "./media";
-import { getMedia } from "./media.server";
+import type { BrandImage, ContentMedia } from "./media";
 
-/**
- * Realizacja (case study). Docelowo dane przyjdą z Contentful — wtedy wystarczy podmienić
- * ciało getRealisations() / getRealisationBySlug() na zapytania do Contentful API,
- * zachowując ten sam kształt obiektu.
- */
-export type Realisation = {
+export type RealisationSummary = {
   /** adres podstrony: /realisations/[slug] */
   slug: string;
   title: string;
@@ -17,17 +10,18 @@ export type Realisation = {
   year: string;
   /** krótki opis projektu i wynik */
   summary: string;
-  /** zdjęcie z realizacji (tło po hoverze i okładka podstrony); null = gradient zastępczy */
-  cover: string | StaticImageData | null;
+  /** główne zdjęcie lub film: tło po hoverze i okładka podstrony */
+  cover: ContentMedia | null;
   fallback: string;
   /** opcjonalny link do efektu na żywo */
   url?: string;
 };
 
-// Dane tymczasowe — do zastąpienia wpisami z Contentful.
-type RealisationData = Omit<Realisation, "fallback"> & { fallback: BrandImage };
+export type Realisation = RealisationSummary & { gallery: ContentMedia[] };
 
-const realisations: RealisationData[] = [
+type LocalRealisation = Omit<RealisationSummary, "cover" | "fallback"> & { fallback: BrandImage };
+
+export const localRealisations: LocalRealisation[] = [
   {
     slug: "rn-serwis-elektroniki",
     title: "RN Serwis Elektroniki",
@@ -35,7 +29,6 @@ const realisations: RealisationData[] = [
     capability: "strony-www",
     year: "2026",
     summary: "Strona firmowa serwisu elektroniki — [krótki opis projektu i wynik].",
-    cover: null,
     fallback: "gradient-orange",
     url: "https://www.rnserwiselektroniki.pl/",
   },
@@ -46,7 +39,6 @@ const realisations: RealisationData[] = [
     capability: "strony-www",
     year: "2026",
     summary: "Strona wydarzenia biegowego — [krótki opis projektu i wynik].",
-    cover: null,
     fallback: "gradient-red",
     url: "https://www.time2run.pl/",
   },
@@ -57,7 +49,6 @@ const realisations: RealisationData[] = [
     capability: "strony-www",
     year: "2026",
     summary: "Strona portfolio — [krótki opis projektu i wynik].",
-    cover: null,
     fallback: "gradient-wine",
     url: "https://jacobprzyciasa.com/",
   },
@@ -68,7 +59,6 @@ const realisations: RealisationData[] = [
     capability: "social-media",
     year: "2026",
     summary: "[Krótki opis projektu i wynik, np. wzrost zasięgu]",
-    cover: null,
     fallback: "gradient-red",
   },
   {
@@ -78,7 +68,6 @@ const realisations: RealisationData[] = [
     capability: "social-media",
     year: "2026",
     summary: "[Krótki opis projektu i wynik]",
-    cover: null,
     fallback: "gradient-orange",
   },
   {
@@ -88,7 +77,6 @@ const realisations: RealisationData[] = [
     capability: "pozycjonowanie",
     year: "2026",
     summary: "[Krótki opis projektu i wynik, np. wzrost ruchu organicznego]",
-    cover: null,
     fallback: "gradient-wine",
   },
   {
@@ -98,7 +86,6 @@ const realisations: RealisationData[] = [
     capability: "kampanie-ads",
     year: "2026",
     summary: "[Krótki opis projektu i wynik]",
-    cover: null,
     fallback: "gradient-red",
   },
   {
@@ -108,26 +95,6 @@ const realisations: RealisationData[] = [
     capability: "branding",
     year: "2026",
     summary: "[Krótki opis projektu i wynik]",
-    cover: null,
     fallback: "gradient-orange",
   },
 ];
-
-/** Okładka: plik z Vercel Blob `realisations/<slug>/cover` (np. realisations/time2run/cover.jpg), inaczej pole `cover`. */
-function withMedia(item: RealisationData, { media, brandImage }: Awaited<ReturnType<typeof getMedia>>): Realisation {
-  return { ...item, cover: media(`realisations/${item.slug}/cover`) ?? item.cover, fallback: brandImage(item.fallback) };
-}
-
-export function getRealisationSlugs() {
-  return realisations.map((item) => item.slug);
-}
-
-export async function getRealisations(): Promise<Realisation[]> {
-  const library = await getMedia();
-  return realisations.map((item) => withMedia(item, library));
-}
-
-export async function getRealisationBySlug(slug: string): Promise<Realisation | undefined> {
-  const item = realisations.find((realisation) => realisation.slug === slug);
-  return item && withMedia(item, await getMedia());
-}

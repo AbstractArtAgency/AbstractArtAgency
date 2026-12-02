@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import RealisationsContent from "@/src/components/landing/RealisationsContent";
-import { getRealisations } from "@/src/lib/realisations";
+import { getRealisations } from "@/src/lib/realisations.server";
 import { MediaProvider } from "@/src/components/landing/MediaProvider";
 import { getMediaManifest } from "@/src/lib/media.server";
 

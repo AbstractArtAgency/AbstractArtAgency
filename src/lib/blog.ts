@@ -1,18 +1,13 @@
-import type { StaticImageData } from "next/image";
-import type { BrandImage } from "./media";
+import type { Document } from "@contentful/rich-text-types";
+import type { BrandImage, ContentMedia } from "./media";
 
-/**
- * Blog. Docelowo wpisy przyjdą z Contentful — wtedy wystarczy podmienić ciało
- * getPosts() / getPostBySlug() na zapytania do Contentful API, zachowując kształt obiektów.
- * Treść wpisu to lista prostych bloków, łatwa do zmapowania z Contentful Rich Text.
- */
 export type BlogBlock =
   | { type: "paragraph"; text: string }
   | { type: "heading"; text: string }
   | { type: "list"; items: string[] }
   | { type: "quote"; text: string };
 
-export type BlogPost = {
+export type BlogSummary = {
   slug: string;
   title: string;
   /** krótki opis na listę wpisów i do meta description */
@@ -24,14 +19,19 @@ export type BlogPost = {
   readingTime: number;
   author: string;
   /** okładka; null = gradient zastępczy */
-  cover: string | StaticImageData | null;
+  cover: ContentMedia | null;
   /** gradient marki pokazywany bez okładki (brandImage) */
   fallback: BrandImage;
-  body: BlogBlock[];
 };
 
-// Przykładowe wpisy — do zastąpienia wpisami z Contentful.
-const posts: BlogPost[] = [
+export type BlogPost = BlogSummary & {
+  body: BlogBlock[] | Document;
+  gallery: ContentMedia[];
+};
+
+type LocalBlogPost = BlogSummary & { body: BlogBlock[] };
+
+const posts: LocalBlogPost[] = [
   {
     slug: "jak-zaplanowac-feed-na-instagramie",
     title: "Jak zaplanować feed na Instagramie, który przyciąga klientów",
@@ -227,12 +227,8 @@ const posts: BlogPost[] = [
 ];
 
 /** Wpisy od najnowszego. */
-export async function getPosts(): Promise<BlogPost[]> {
+export function getLocalPosts(): LocalBlogPost[] {
   return [...posts].sort((a, b) => b.date.localeCompare(a.date));
-}
-
-export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
-  return posts.find((post) => post.slug === slug);
 }
 
 /** „28 października 2026” */
