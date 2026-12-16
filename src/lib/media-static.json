@@ -1,0 +1,52 @@
+{
+  "brand/cta-bg": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/cta-bg.webp",
+    "uploadedAt": "2026-12-02T17:21:40.000Z",
+    "path": "/media-static/cta-bg.e3991718c1a0113d.webp"
+  },
+  "brand/gradient-orange": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-orange.webp",
+    "uploadedAt": "2026-12-02T17:21:41.000Z",
+    "path": "/media-static/gradient-orange.5c1b9df6f8ba4f5b.webp"
+  },
+  "brand/gradient-red": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-red.webp",
+    "uploadedAt": "2026-12-02T17:21:42.000Z",
+    "path": "/media-static/gradient-red.063fc6d2c27da258.webp"
+  },
+  "brand/gradient-wine": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/gradient-wine.webp",
+    "uploadedAt": "2026-12-02T17:21:44.000Z",
+    "path": "/media-static/gradient-wine.9da65a6340da1116.webp"
+  },
+  "brand/hero-bg": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/hero-bg.webp",
+    "uploadedAt": "2026-12-02T17:21:46.000Z",
+    "path": "/media-static/hero-bg.9d2e7f3a2ebf3fd6.webp"
+  },
+  "brand/paper-grain": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/brand/paper-grain.png",
+    "uploadedAt": "2026-12-02T17:21:47.000Z",
+    "path": "/media-static/paper-grain.f98920f7225a9273.png"
+  },
+  "featured/social-media": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/featured/social-media.__media-169a2cb833dad67950209025af52c3706331ec36e61ab810c497070bee2e3e54-c04d4d58-2dc2-48f1-b2af-115e4b3ccadc.mp4",
+    "uploadedAt": "2026-11-25T17:04:35.000Z",
+    "path": "/media-static/bailla-web.cd78201897be28cc.mp4"
+  },
+  "home/social-works/1": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/1.mp4",
+    "uploadedAt": "2026-12-02T17:21:48.000Z",
+    "path": "/media-static/bailla-web.cd78201897be28cc.mp4"
+  },
+  "home/social-works/3": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/home/social-works/3.mp4",
+    "uploadedAt": "2026-12-02T17:21:57.000Z",
+    "path": "/media-static/wbw-web.6f7ff2e0d5b3cbab.mp4"
+  },
+  "realisations-page/hero-social-media": {
+    "source": "https://c58tw6eaonx4e8gp.public.blob.vercel-storage.com/realisations-page/hero-social-media.__media-c007761b3cb65300db95673f1b9748faaf0c1899e13197b70bf61402b06a7ff0-d6266ef9-5f8c-4719-96d8-62769d19eb5f.mp4",
+    "uploadedAt": "2026-12-02T17:24:52.000Z",
+    "path": "/media-static/realisations-web.eaa81e6bec9679d2.mp4"
+  }
+}

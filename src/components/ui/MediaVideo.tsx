@@ -10,19 +10,37 @@ type Props = {
   poster?: string;
   autoPlay?: boolean;
   controls?: boolean;
+  eager?: boolean;
   offsetY?: MotionValue<string>;
 };
 
-export default function MediaVideo({ src, label, poster, autoPlay = false, controls = false, offsetY }: Props) {
+export default function MediaVideo({
+  src, label, poster, autoPlay = false, controls = false, eager = false, offsetY,
+}: Props) {
   const player = useRef<HTMLVideoElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const audioId = useId();
+  const [nearViewport, setNearViewport] = useState(eager);
   const [audioOpen, setAudioOpen] = useState(false);
   const [sound, setSound] = useState({ muted: true, volume: 1 });
   const [volumeUsesDeviceControls, setVolumeUsesDeviceControls] = useState(false);
   const silent = sound.muted || sound.volume === 0;
   const volumePercent = silent ? 0 : Math.round(sound.volume * 100);
   const Speaker = silent ? VolumeX : Volume2;
+
+  useEffect(() => {
+    const video = player.current;
+    if (eager || !video) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNearViewport(true);
+      observer.disconnect();
+    }, { rootMargin: "300px 0px" });
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [eager]);
 
   useEffect(() => {
     const group = trigger.current?.parentElement;
@@ -63,8 +81,8 @@ export default function MediaVideo({ src, label, poster, autoPlay = false, contr
     <>
       <motion.video
         ref={attachPlayer}
-        src={src}
-        poster={poster}
+        src={!autoPlay || nearViewport ? src : undefined}
+        poster={nearViewport ? poster : undefined}
         aria-label={controls ? label : undefined}
         aria-hidden={controls ? undefined : true}
         autoPlay={autoPlay}
@@ -72,7 +90,7 @@ export default function MediaVideo({ src, label, poster, autoPlay = false, contr
         muted={sound.muted}
         controls={controls}
         playsInline
-        preload="metadata"
+        preload={nearViewport ? "metadata" : "none"}
         style={offsetY ? { y: offsetY } : undefined}
         className={`video-surface absolute inset-0 h-full w-full object-cover${offsetY ? " pointer-events-none -z-1 will-change-transform" : ""}`}
         onVolumeChange={({ currentTarget: video }) => {

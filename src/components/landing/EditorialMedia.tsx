@@ -28,6 +28,7 @@ export default function EditorialMedia({
         poster={playback === "loop" ? fallback : undefined}
         autoPlay={playback === "loop"}
         controls={playback === "controls"}
+        eager={preload}
       />
     );
   }

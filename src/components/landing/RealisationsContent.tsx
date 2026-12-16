@@ -31,7 +31,7 @@ function WorkCardMedia({
   preload?: boolean;
 }) {
   if (file && isVideo(file)) {
-    return <MediaVideo key={file.url} src={file.url} label={videoLabel} poster={fallback} autoPlay />;
+    return <MediaVideo key={file.url} src={file.url} label={videoLabel} poster={fallback} autoPlay eager={preload} />;
   }
 
   return (

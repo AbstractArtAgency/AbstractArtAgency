@@ -36,7 +36,9 @@ Przykładowe pliki na karty usług to `media/featured/branding.webp` i `media/fe
    ```bash
    BLOB_READ_WRITE_TOKEN=vercel_blob_rw_...
    ```
-3. Wdróż wersję strony z odczytem bieżącego spisu z Blob. Po tym wdrożeniu kolejne zdjęcia pojawią się po odświeżeniu strony. Połącz produkcję z tym samym magazynem Blob co komendę, przez integrację OIDC lub `BLOB_READ_WRITE_TOKEN`.
+3. Połącz produkcję z tym samym magazynem Blob co skrypty, przez integrację OIDC lub `BLOB_READ_WRITE_TOKEN`. Strona współdzieli spis mediów między podstronami i odświeża go w tle przy pierwszym wejściu po upływie 3 godzin. Jeśli chcesz opublikować zmianę od razu, zapisz aktualny `src/lib/media-manifest.json` poleceniem `npm run media:sync` i wdróż projekt z tym plikiem.
+
+Aktualne tła marki i cztery sloty wideo korzystają z wersjonowanych plików statycznych w `public/media-static/`. Powiązania w `src/lib/media-static.json` obowiązują dla konkretnego adresu i daty wgrania do Blob. Po zmianie w slocie strona wybierze nowy plik z Blob przy kolejnym odświeżeniu spisu. Do nowych klipów na karty używaj skompresowanego MP4 (H.264, AAC, z włączonym Fast Start), najlepiej o szerokości około 900 px dla pionowych materiałów.
 
 ## Jak wgrywać pliki
 
@@ -58,14 +60,14 @@ Potem uruchom:
 npm run media:upload
 ```
 
-Skrypt publikuje zmienione pliki pod nowymi adresami i na końcu pokazuje liczbę wgranych plików, pominiętych kopii i błędów. Odśwież stronę po zakończeniu komendy. Lokalny serwer deweloperski czyta aktualny spis z `src/lib/media-manifest.json`, który komenda zapisuje po uploadzie.
+Skrypt publikuje zmienione pliki pod nowymi adresami i na końcu pokazuje liczbę wgranych plików, pominiętych kopii i błędów. Zapisuje też aktualny `src/lib/media-manifest.json`, z którego od razu korzysta lokalny serwer deweloperski. Na produkcji zmiana pojawi się po odświeżeniu współdzielonego spisu lub wdrożeniu najnowszego pliku.
 
 Pliki MOV wymagają lokalnie zainstalowanego FFmpeg dostępnego w `PATH`. Skrypt automatycznie publikuje je jako MP4 (H.264, z dźwiękiem AAC, jeśli występuje) w tym samym slocie. Zachowuje proporcje i ogranicza dłuższy bok do 1920 px. Na przykład `media/realisations-page/hero-social-media.mov` zasila kartę Social Media w hero strony Realizacje. Oryginał zostaje w folderze `media/`.
 
 Przy zamianie zdjęcia na film zachowaj nazwę bez rozszerzenia, np. zamień `featured/branding.jpg` na `featured/branding.mp4`. Gdy w lokalnym folderze są oba pliki, skrypt wybierze ostatnio modyfikowany. Gdy w Blob są obie wersje, strona użyje ostatnio wgranej.
 
-**Sposób 2 — przez panel Vercel:** nowy plik możesz wgrać w Storage → Blob, nadając mu nazwę zgodną ze slotem. W tym trybie wgraj film jako MP4 (H.264). Do podmiany użyj `npm run media:upload`, żeby zdjęcie otrzymało nowy adres. `npm run media:sync` aktualizuje lokalną kopię awaryjną po zmianach w panelu.
+**Sposób 2 — przez panel Vercel:** nowy plik możesz wgrać w Storage → Blob, nadając mu nazwę zgodną ze slotem. W tym trybie wgraj film jako MP4 (H.264). Do podmiany użyj `npm run media:upload`, żeby plik otrzymał nowy adres. `npm run media:sync` aktualizuje lokalną kopię spisu po zmianach w panelu.
 
 ## Usuwanie
 
-Usuń w panelu Vercel (Storage → Blob) wszystkie pliki danego slotu, w tym wersje z `.__media-` w nazwie. Po odświeżeniu strony pojawi się gradient lub inny obraz zastępczy. Uruchom `npm run media:sync`, żeby uaktualnić lokalną kopię awaryjną.
+Usuń w panelu Vercel (Storage → Blob) wszystkie pliki danego slotu, w tym wersje z `.__media-` w nazwie. Po odświeżeniu współdzielonego spisu pojawi się gradient lub inny obraz zastępczy. Uruchom `npm run media:sync`, żeby uaktualnić lokalną kopię spisu.

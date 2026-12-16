@@ -41,7 +41,7 @@ export default function Hero() {
         )}
       </motion.div>
       {heroMedia && isVideo(heroMedia) && (
-        <MediaVideo key={heroMedia.url} src={heroMedia.url} label="Film na stronie głównej" autoPlay offsetY={bgY} />
+        <MediaVideo key={heroMedia.url} src={heroMedia.url} label="Film na stronie głównej" autoPlay eager offsetY={bgY} />
       )}
 
       <motion.div

@@ -92,7 +92,7 @@ async function main() {
         token,
         addRandomSuffix: false,
         contentType: contentTypeOf(uploadPathname),
-        multipart: data.length > 5 * 1024 * 1024,
+        multipart: data.length > 100 * 1024 * 1024,
         cacheControlMaxAge: 60 * 60 * 24 * 30,
       });
       uploaded++;

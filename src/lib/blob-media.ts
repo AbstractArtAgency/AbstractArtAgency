@@ -1,6 +1,6 @@
 import { list } from "@vercel/blob";
 
-export type MediaFile = { pathname: string; url: string; contentType: string };
+export type MediaFile = { pathname: string; url: string; contentType: string; uploadedAt?: string };
 export type MediaManifest = Record<string, MediaFile>;
 
 const TYPES: Record<string, string> = {
@@ -52,7 +52,11 @@ export async function listMedia(token?: string, abortSignal?: AbortSignal): Prom
         if (uploadedAt === previous.uploadedAt && previous.versioned && !versioned) continue;
       }
 
-      files.set(slot, { file: { pathname, url: blob.url, contentType }, uploadedAt, versioned });
+      files.set(slot, {
+        file: { pathname, url: blob.url, contentType, uploadedAt: blob.uploadedAt.toISOString() },
+        uploadedAt,
+        versioned,
+      });
     }
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);

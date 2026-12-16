@@ -95,7 +95,7 @@ const stages: Stage[] = [
     },
     right: {
       title: "Osiągnięcie celu",
-      desc: "Twoja strona jest pierwszym organicznym wynikiem wyszukiwania.",
+      desc: "Twoja strona jest wyżej w wynikach wyszukiwania.",
     },
   },
 ];
@@ -269,8 +269,8 @@ export default function PozycjonowanieContent() {
         eyebrow="SEO i"
         word="Pozycjonowanie"
         note="wyżej w wyszukiwaniach ↑"
-        highlight="Zawsze wtedy, kiedy szukają tego co oferujesz, znajdą cię na pierwszym miejscu."
-        description="Optymalizujemy strony internetowe tak, żeby klienci znajdowali Cię na organicznie pierwszym miejscu w wyszukiwarkach. Zawsze wtedy, kiedy szukają tego co oferujesz, znajdą cię na pierwszym miejscu. Zaczynamy od audytu, poprawiamy kod, treści i szybkość strony, a potem systematycznie analizujemy jej widoczność."
+        highlight="Zawsze wtedy, kiedy szukają tego co oferujesz, znajdą cię na wyższych pozycjach."
+        description="Optymalizujemy strony internetowe tak, aby klienci znajdowali Cię wyżej w wyszukiwarkach. Zawsze wtedy, kiedy szukają tego co oferujesz, znajdą cię na wyższych pozycjach. Zaczynamy od audytu, poprawiamy kod, treści i szybkość strony, a potem systematycznie analizujemy jej widoczność."
       />
 
       {/* (02) demo */}
