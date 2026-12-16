@@ -38,7 +38,7 @@ Przykładowe pliki na karty usług to `media/featured/branding.webp` i `media/fe
    ```
 3. Połącz produkcję z tym samym magazynem Blob co skrypty, przez integrację OIDC lub `BLOB_READ_WRITE_TOKEN`. Strona współdzieli spis mediów między podstronami i odświeża go w tle przy pierwszym wejściu po upływie 3 godzin. Jeśli chcesz opublikować zmianę od razu, zapisz aktualny `src/lib/media-manifest.json` poleceniem `npm run media:sync` i wdróż projekt z tym plikiem.
 
-Aktualne tła marki i cztery sloty wideo korzystają z wersjonowanych plików statycznych w `public/media-static/`. Powiązania w `src/lib/media-static.json` obowiązują dla konkretnego adresu i daty wgrania do Blob. Po zmianie w slocie strona wybierze nowy plik z Blob przy kolejnym odświeżeniu spisu. Do nowych klipów na karty używaj skompresowanego MP4 (H.264, AAC, z włączonym Fast Start), najlepiej o szerokości około 900 px dla pionowych materiałów.
+Aktualne tła marki, zdjęcie w slocie `home/social-works/2` i cztery sloty wideo korzystają z wersjonowanych plików statycznych w `public/media-static/`. Powiązania w `src/lib/media-static.json` obowiązują dla konkretnego adresu i daty wgrania do Blob. Po zmianie w slocie strona wybierze nowy plik z Blob przy kolejnym odświeżeniu spisu. Do nowych klipów na karty używaj skompresowanego MP4 (H.264, AAC, z włączonym Fast Start), najlepiej o szerokości około 900 px dla pionowych materiałów.
 
 ## Jak wgrywać pliki
 

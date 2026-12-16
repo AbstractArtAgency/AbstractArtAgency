@@ -33,7 +33,7 @@ function PostCard({ post, featured = false }: { post: BlogSummary; featured?: bo
 
       <Link
         href={`/blog/${post.slug}`}
-        className={`relative z-2 flex w-full flex-col justify-between motion-safe:transition-[padding-bottom] video-touch:group-has-[video]/media:pointer-events-none video-audio-visible:pb-16 ${featured ? "p-6 md:p-10" : "p-5 lg:p-6"}`}
+        className={`relative z-2 flex w-full flex-col justify-between gap-4 wrap-anywhere motion-safe:transition-[padding-bottom] video-touch:group-has-[video]/media:pointer-events-none video-audio-visible:pb-16 ${featured ? "p-6 md:p-10" : "p-5 lg:p-6"}`}
       >
         <div className="flex justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.12em] video-touch:pointer-events-auto">
           <span>{post.category}</span>
@@ -107,7 +107,7 @@ export default function BlogIndex({ posts }: { posts: BlogSummary[] }) {
                 onClick={() => setCategory(item)}
                 onPointerEnter={setOrigin}
                 onPointerLeave={setOrigin}
-                className={`group/btn relative isolate inline-flex min-h-10 items-center overflow-hidden rounded-full border px-4 text-[15px] transition-colors duration-500 ${
+              className={`group/btn relative isolate inline-flex min-h-10 max-w-full items-center overflow-hidden rounded-full border px-4 text-[15px] wrap-anywhere transition-colors duration-500 ${
                   active ? "border-ink bg-ink text-cream" : "border-ink/25 text-ink hover:border-ink"
                 }`}
               >

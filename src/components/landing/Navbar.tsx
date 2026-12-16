@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -43,24 +44,25 @@ const links = [
   { label: "Kontakt", href: "/contact" },
 ];
 
+const isTouchNavigation = () => window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
 export default function Navbar() {
   // podstrony mają jasne tło, strona główna zaczyna się od ciemnego hero
   const light = usePathname() !== "/";
-  const navRef = useRef<HTMLElement | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [isTouch, setIsTouch] = useState(false);
   const [desktopDropdownOpen, setDesktopDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileCapabilitiesOpen, setMobileCapabilitiesOpen] = useState(false);
 
   useEffect(() => {
     const syncHeaderHeight = () => {
-      if (!navRef.current) return;
+      if (!barRef.current) return;
       document.documentElement.style.setProperty(
         "--header-height",
-        `${navRef.current.getBoundingClientRect().height}px`,
+        `${barRef.current.getBoundingClientRect().height}px`,
       );
     };
 
@@ -77,10 +79,6 @@ export default function Navbar() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", syncHeaderHeight);
     };
-  }, []);
-
-  useEffect(() => {
-    setIsTouch(window.matchMedia("(hover: none), (pointer: coarse)").matches);
   }, []);
 
   useEffect(() => {
@@ -126,7 +124,6 @@ export default function Navbar() {
 
   return (
     <header
-      ref={navRef}
       className="fixed inset-x-0 top-0 z-50"
       style={
         {
@@ -140,21 +137,22 @@ export default function Navbar() {
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className={`px-gutter transition-[background-color,backdrop-filter] duration-500 ${
+        className={`flex max-h-dvh flex-col px-gutter transition-[background-color,backdrop-filter] duration-500 ${
           scrolled || mobileOpen
             ? "bg-(--nav-bg)/92 backdrop-blur-xl"
             : "bg-transparent"
         }`}
       >
         <div
-          className={`relative flex items-center justify-between gap-5 border-b border-(--nav-fg)/20 transition-[padding] duration-500 ${
+          ref={barRef}
+          className={`relative flex shrink-0 items-center justify-between gap-5 border-b border-(--nav-fg)/20 transition-[padding] duration-500 ${
             scrolled ? "py-3" : "pt-7 pb-5"
           }`}
         >
-          <a href="/" className="flex items-center gap-3 text-(--nav-fg)">
+          <Link href="/#top" className="flex items-center gap-3 text-(--nav-fg)">
             <LogoMark variant={light ? "ink" : "cream"} height={34} alt="AbstractArt" priority />
             <span className="text-[19px] font-bold tracking-[-0.01em]">AbstractArt</span>
-          </a>
+          </Link>
 
           <div className="hidden items-center gap-8 font-mono text-[13px] uppercase tracking-[0.06em] lg:flex">
             {links.map((link) =>
@@ -162,8 +160,8 @@ export default function Navbar() {
                 <div
                   key={link.href}
                   ref={dropdownRef}
-                  onMouseEnter={() => !isTouch && openDropdown()}
-                  onMouseLeave={() => !isTouch && closeDropdown()}
+                  onMouseEnter={() => !isTouchNavigation() && openDropdown()}
+                  onMouseLeave={() => !isTouchNavigation() && closeDropdown()}
                   onFocus={openDropdown}
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeDropdown(0);
@@ -175,7 +173,7 @@ export default function Navbar() {
                     aria-haspopup="true"
                     aria-expanded={desktopDropdownOpen}
                     onClick={(event) => {
-                      if (isTouch) {
+                      if (isTouchNavigation()) {
                         event.preventDefault();
                         setDesktopDropdownOpen((prev) => !prev);
                       }
@@ -233,7 +231,7 @@ export default function Navbar() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden lg:hidden"
+              className="min-h-0 overflow-y-auto overscroll-contain lg:hidden"
             >
               <div className="flex flex-col py-2 font-mono text-[13px] uppercase tracking-[0.06em]">
                 {links.map((link) =>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
-import { INLINES } from "@contentful/rich-text-types";
+import { BLOCKS, INLINES } from "@contentful/rich-text-types";
 import Button from "@/src/components/ui/Button";
 import TextLink from "@/src/components/ui/TextLink";
 import { formatPostDate, type BlogBlock, type BlogPost, type BlogSummary } from "@/src/lib/blog";
@@ -53,7 +53,7 @@ export default async function BlogPostView({ post, more }: { post: BlogPost; mor
             ← Wszystkie wpisy
           </TextLink>
 
-          <div className="mx-auto mt-8 max-w-3xl text-center">
+          <div className="mx-auto mt-8 max-w-3xl text-center wrap-anywhere">
             <div className="flex flex-wrap items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-stone">
               <span className="rounded-full border border-ink/30 px-3 py-1 text-ink">{post.category}</span>
               <span>{formatPostDate(post.date)}</span>
@@ -77,13 +77,18 @@ export default async function BlogPostView({ post, more }: { post: BlogPost; mor
             <div className="pointer-events-none absolute inset-0 bg-noise opacity-20 mix-blend-overlay" />
           </div>
 
-          <div className="mx-auto mt-14 flex max-w-2xl flex-col gap-6">
+          <div className="mx-auto mt-14 flex max-w-2xl flex-col gap-6 wrap-anywhere">
             {Array.isArray(post.body) ? post.body.map((block, index) => (
               <Block key={index} block={block} />
             )) : (
               <div className="space-y-6 text-lg leading-relaxed text-ink-soft [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-[3px] [&_blockquote]:border-ember [&_blockquote]:pl-6 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-ink [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-ink [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6">
                 {documentToReactComponents(post.body, {
                   renderNode: {
+                    [BLOCKS.TABLE]: (_node, children) => (
+                      <div className="overflow-x-auto">
+                        <table className="w-full [&_:is(td,th)]:min-w-24"><tbody>{children}</tbody></table>
+                      </div>
+                    ),
                     [INLINES.HYPERLINK]: (node, children) => {
                       const href = node.data.uri;
                       return typeof href === "string" && /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(href)
@@ -95,7 +100,7 @@ export default async function BlogPostView({ post, more }: { post: BlogPost; mor
               </div>
             )}
 
-            <div className="mt-8 flex items-center justify-between gap-4 border-t border-ink/15 pt-6">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 pt-6">
               <div className="flex flex-col gap-1">
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-stone">Autor</span>
                 <span className="font-display text-lg font-extrabold uppercase leading-none text-ink">{post.author}</span>
@@ -123,7 +128,7 @@ export default async function BlogPostView({ post, more }: { post: BlogPost; mor
                 <li key={item.slug} className="border-b border-ink/15">
                   <Link
                     href={`/blog/${item.slug}`}
-                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-5 md:grid-cols-[10rem_minmax(0,1fr)_auto] md:gap-6"
+                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-5 wrap-anywhere md:grid-cols-[10rem_minmax(0,1fr)_auto] md:gap-6"
                   >
                     <span className="hidden font-mono text-[11px] uppercase tracking-[0.12em] text-stone md:block">
                       {item.category}

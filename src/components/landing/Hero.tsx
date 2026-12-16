@@ -12,7 +12,7 @@ import MediaVideo from "@/src/components/ui/MediaVideo";
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const display = "font-display font-extrabold font-stretch-112% uppercase leading-none tracking-display";
-const lineSize = "text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-8xl";
+const lineSize = "text-[min(8.5cqw,6rem)]";
 
 export default function Hero() {
   const heroMedia = useMedia().mediaFile("home/hero");
@@ -59,7 +59,7 @@ export default function Hero() {
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-2 mx-auto flex w-full max-w-5xl grow flex-col items-center justify-center gap-10 py-14 text-center video-touch:group-has-[video]/media:pointer-events-none"
+        className="@container relative z-2 mx-auto flex w-full max-w-6xl grow flex-col items-center justify-center gap-10 py-14 text-center video-touch:group-has-[video]/media:pointer-events-none"
       >
         <div className="m-0 flex flex-col items-center">
           <motion.h1

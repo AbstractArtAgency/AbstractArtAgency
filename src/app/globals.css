@@ -20,6 +20,12 @@
   }
 }
 
+@custom-variant process-scroll {
+  @media (min-width: 75rem) and (min-height: 56.25rem) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 @utility video-frame {
   --video-frame-radius: 18px;
   border-radius: var(--video-frame-radius);

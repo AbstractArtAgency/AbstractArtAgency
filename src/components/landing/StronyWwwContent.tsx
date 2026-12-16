@@ -148,7 +148,7 @@ function ScreenServices() {
       </span>
       <div className="grid grid-cols-3 gap-3">
         {services.map((service) => (
-          <div key={service} className="rounded-lg border border-line bg-paper p-3">
+          <div key={service} className="rounded-lg border border-line bg-paper px-1.5 py-3 lg:px-3">
             <div className="h-4 w-4 rounded bg-ember/30" />
             <p className="mt-2 font-mono text-[9px] font-bold uppercase tracking-wide text-ink">
               {service}

@@ -215,11 +215,11 @@ export default function AboutContent() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6, ease }}
-            className="flex flex-col items-start gap-8 rounded-[18px] bg-ink p-8 text-cream md:flex-row md:items-end md:justify-between md:p-12"
+            className="flex flex-col items-start gap-8 rounded-[18px] bg-ink p-5 text-cream sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:p-12"
           >
-            <div className="flex max-w-2xl flex-col gap-5">
+            <div className="flex min-w-0 max-w-2xl flex-col gap-5">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-cream/60">Kariera</span>
-              <h2 className="m-0 font-display text-3xl font-extrabold font-stretch-110% uppercase leading-[0.95] tracking-[-0.02em] sm:text-5xl">
+              <h2 className="m-0 font-display text-[clamp(1.25rem,6.4vw,1.875rem)] font-extrabold font-stretch-110% uppercase leading-[0.95] tracking-[-0.02em] wrap-anywhere sm:text-5xl">
                 Masz coś do{" "}
                 <span className="bg-ember px-[0.06em] text-bone [box-decoration-break:clone]">zaoferowania?</span>
               </h2>

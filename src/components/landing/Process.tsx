@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
-import { LogoMark } from "./Brand";
+import { motion, useMotionValue, useTransform, type MotionStyle } from "framer-motion";
 
 const steps = [
   {
@@ -30,19 +29,6 @@ const steps = [
 export default function Process() {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const scrollYProgress = useMotionValue(0);
-  // motion value (not a plain ref) so the x-offset transforms below react to it
-  // immediately on mount/resize, instead of only on the next scroll event
-  const isDesktop = useMotionValue(0);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
-    const updateIsDesktop = () => {
-      isDesktop.set(mediaQuery.matches ? 1 : 0);
-    };
-    updateIsDesktop();
-    mediaQuery.addEventListener("change", updateIsDesktop);
-    return () => mediaQuery.removeEventListener("change", updateIsDesktop);
-  }, [isDesktop]);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -68,6 +54,7 @@ export default function Process() {
     let bounds = calc();
 
     const onScroll = () => {
+      if (bounds.end <= bounds.start) return;
       const y = window.pageYOffset || document.documentElement.scrollTop || 0;
       const p = (y - bounds.start) / (bounds.end - bounds.start);
       scrollYProgress.set(Math.max(0, Math.min(1, p)));
@@ -93,20 +80,6 @@ export default function Process() {
   const step2 = useTransform(scrollYProgress, [0.47, 0.72], [0.2, 1]);
   const step3 = useTransform(scrollYProgress, [0.72, 0.97], [0.2, 1]);
   const stepOpacities = [step0, step1, step2, step3];
-
-  const step0X = useTransform(scrollYProgress, [0, 0.22], [-24, 0]);
-  const step1Progress = useTransform(scrollYProgress, [0.22, 0.47], [0, 1]);
-  const step1X = useTransform(
-    [step1Progress, isDesktop],
-    ([t, desktop]: number[]) => (desktop ? 24 : -24) * (1 - t),
-  );
-  const step2X = useTransform(scrollYProgress, [0.47, 0.72], [-24, 0]);
-  const step3Progress = useTransform(scrollYProgress, [0.72, 0.97], [0, 1]);
-  const step3X = useTransform(
-    [step3Progress, isDesktop],
-    ([t, desktop]: number[]) => (desktop ? 24 : -24) * (1 - t),
-  );
-  const stepXs = [step0X, step1X, step2X, step3X];
 
   return (
     <section id="process" className="relative border-t border-line bg-cream text-ink">
@@ -136,13 +109,13 @@ export default function Process() {
         </motion.div>
       </div>
 
-      <div ref={trackRef} className="relative" style={{ height: "400vh" }}>
-        <div className="sticky top-[var(--header-height,96px)] flex h-[calc(100svh-var(--header-height,96px))] items-center overflow-hidden">
+      <div ref={trackRef} className="relative pb-20 md:pb-28 process-scroll:h-[400vh] process-scroll:pb-0">
+        <div className="process-scroll:sticky process-scroll:top-[var(--header-height,96px)] process-scroll:flex process-scroll:min-h-[calc(100svh-var(--header-height,96px))] process-scroll:items-center">
           <div className="mx-auto w-full max-w-[1328px] px-gutter min-[1440px]:px-0">
             <div className="relative pl-14 md:pl-0">
-              <div className="absolute left-[13px] top-2 bottom-2 w-px -translate-x-1/2 bg-line md:left-1/2">
+              <div className="absolute left-[13px] top-2 bottom-2 w-px -translate-x-1/2 bg-ember md:left-1/2 process-scroll:bg-line">
                 <motion.div
-                  className="w-full origin-top bg-ember"
+                  className="hidden w-full origin-top bg-ember process-scroll:block"
                   style={{ scaleY: scrollYProgress, height: "100%" }}
                 />
               </div>
@@ -154,8 +127,8 @@ export default function Process() {
                   return (
                     <motion.li
                       key={step.num}
-                      style={{ opacity: stepOpacities[index], x: stepXs[index] }}
-                      className="relative md:grid md:grid-cols-[1fr_3rem_1fr] md:items-start md:gap-x-6 lg:gap-x-10"
+                      style={{ "--step-opacity": stepOpacities[index] } as MotionStyle}
+                      className="relative md:grid md:grid-cols-[1fr_3rem_1fr] md:items-start md:gap-x-6 lg:gap-x-10 process-scroll:opacity-(--step-opacity)"
                     >
                       <span className="absolute -left-14 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-bone/40 bg-cream font-mono text-[11px] text-bone md:static md:col-start-2 md:mx-auto md:h-10 md:w-10">
                         {step.num}

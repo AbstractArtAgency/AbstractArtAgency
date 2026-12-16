@@ -54,7 +54,7 @@ function FeaturedWorkCard({ slug }: { slug: string }) {
 
   return (
     <div
-      className={`group/media video-frame relative isolate bg-[#3A0A06] text-bone shadow-[0_30px_60px_rgba(14,9,7,0.35)] has-[video]:pointer-events-auto ${
+      className={`group/media video-frame relative isolate min-w-0 max-w-full bg-[#3A0A06] text-bone shadow-[0_30px_60px_rgba(14,9,7,0.35)] has-[video]:pointer-events-auto ${
         portrait ? "aspect-4/5 w-52 lg:w-64" : "aspect-16/10 w-72 lg:w-96"
       }`}
     >
@@ -107,7 +107,7 @@ function HeroStack() {
   ];
 
   return (
-    <div className="relative mx-auto aspect-4/3 w-[min(72vw,360px)] md:w-[min(36vw,460px,calc((100svh-var(--header-height,96px)-22rem)*4/3))] md:min-w-64">
+    <div className="relative mx-auto aspect-4/3 w-[min(72vw,360px,calc(100%_-_3.5rem))] md:w-[min(36vw,460px,calc((100svh-var(--header-height,96px)-22rem)*4/3))] md:min-w-64">
       {cards.map((card, index) => {
         const work = getFeaturedWork(card.slug, library);
         if (!work) return null;
@@ -252,15 +252,15 @@ export default function RealisationsContent({ realisations }: { realisations: Re
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="relative mt-10"
+            className="mt-10 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:items-center md:gap-6"
           >
-            <ul className="font-display text-3xl font-bold uppercase leading-[1.15] text-ink sm:text-5xl md:text-6xl">
+            <ul className="@container font-display font-bold uppercase leading-[1.15] text-ink">
               {capabilities.map((capability) => {
                 const file = mediaFile(`featured/${capability.slug}`);
                 const hasVideo = file && isVideo(file);
                 const selected = selectedCapability === capability.slug;
                 return (
-                  <li key={capability.slug}>
+                  <li key={capability.slug} className="text-[min(9.5cqw,3rem)] wrap-anywhere md:text-[min(9.5cqw,3.75rem)]">
                     <button
                       type="button"
                       aria-pressed={selected}
@@ -304,12 +304,12 @@ export default function RealisationsContent({ realisations }: { realisations: Re
             </ul>
 
             {/* przykładowa realizacja z zakresu, na który najechano — karty się przenikają, bez czekania na wyjście poprzedniej */}
-            <div ref={previewRef} className="pointer-events-none relative mt-6 h-72 md:absolute md:-right-4 md:top-1/2 md:mt-0 md:h-80 md:w-96 md:-translate-y-1/2 lg:h-96 lg:w-[26rem]">
+            <div ref={previewRef} className="pointer-events-none relative mt-6 h-72 md:mt-0 md:h-80 lg:h-96">
               <AnimatePresence initial={false}>
                 <motion.div
                   key={activeSlug}
                   data-preview={activeSlug}
-                  className="absolute inset-0 flex items-center justify-center md:justify-end"
+                  className="absolute inset-0 flex items-center justify-center px-4 md:justify-end"
                   initial={{ opacity: 0, y: -10, scale: 0.97, rotate: (featuredWork[activeSlug]?.rotate ?? 0) - 2 }}
                   animate={{ opacity: 1, y: 0, scale: 1, rotate: featuredWork[activeSlug]?.rotate ?? 0 }}
                   exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.15, ease } }}

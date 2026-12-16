@@ -12,7 +12,7 @@ function Highlighted({ text, highlight }: { text: string; highlight?: string }) 
   return (
     <>
       {text.slice(0, index)}
-      <span className="bg-ember px-1 text-bone [box-decoration-break:clone]">{highlight}</span>
+      <span className="bg-ember px-0.5 text-bone [box-decoration-break:clone] sm:px-1">{highlight}</span>
       {text.slice(index + highlight.length)}
     </>
   );
@@ -55,7 +55,7 @@ export default function PosterIntro({
   className?: string;
 }) {
   // rozmiar dobierany do długości słowa, żeby zawsze wypełniało szerokość, ale nie wychodziło poza nią
-  const wordSize = Math.min(26, 92 / (word.length * 0.66));
+  const wordSize = Math.min(26, 92 / (word.length * 0.73));
 
   return (
     <section className={`bg-glow-top bg-size-[auto,256px_256px] bg-fixed relative overflow-hidden bg-cream pt-[calc(var(--header-height,96px)+2.5rem)] pb-20 md:pb-28 ${className}`}>
@@ -75,7 +75,7 @@ export default function PosterIntro({
               initial={animateOnMount ? { opacity: 0, y: 30 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.9, ease }}
-              className="block whitespace-nowrap font-display font-extrabold font-stretch-112% uppercase leading-[0.82] tracking-[-0.04em] text-ink"
+              className="block font-display font-extrabold font-stretch-112% uppercase leading-[0.82] tracking-[-0.04em] wrap-anywhere text-ink"
               style={{ fontSize: `${wordSize}cqw` }}
             >
               {word}
@@ -90,7 +90,7 @@ export default function PosterIntro({
           transition={{ delay: 0.35, duration: 0.6, ease }}
           className="mt-10 flex justify-center"
         >
-          <div className="flex flex-col items-center gap-3 sm:flex-row">{actions}</div>
+          <div className="flex flex-wrap items-center justify-center gap-3">{actions}</div>
         </motion.div>
 
         {/* wyśrodkowany opis wersalikami z podświetleniem */}
@@ -103,7 +103,7 @@ export default function PosterIntro({
             className="mt-20 flex flex-col items-center md:mt-28"
           >
             <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-stone">{label}</span>
-            <p className="m-0 mt-6 max-w-4xl text-center font-display text-lg font-bold uppercase leading-[1.2] tracking-[-0.01em] text-ink sm:text-2xl md:text-[1.75rem]">
+            <p className="m-0 mt-6 max-w-4xl text-center font-display text-lg font-bold uppercase leading-[1.2] tracking-[-0.01em] wrap-anywhere text-ink sm:text-2xl md:text-[1.75rem]">
               <Highlighted text={description} highlight={highlight} />
             </p>
             {tiles && <span aria-hidden="true" className="mt-10 h-16 w-px bg-ink/30 md:h-24" />}

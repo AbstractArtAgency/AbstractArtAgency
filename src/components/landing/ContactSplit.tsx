@@ -80,7 +80,7 @@ export default function ContactSplit() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.9, ease }}
-              className="block whitespace-nowrap font-display text-[19cqw] font-extrabold font-stretch-112% uppercase leading-[0.82] tracking-[-0.04em] text-ink"
+              className="block font-display text-[18.3cqw] font-extrabold font-stretch-112% uppercase leading-[0.82] tracking-[-0.04em] text-ink"
             >
               Kontakt
             </motion.span>

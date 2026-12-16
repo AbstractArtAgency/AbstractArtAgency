@@ -98,7 +98,7 @@ function SectionLogo() {
       <p className="font-mono text-[7px] uppercase tracking-widest text-ember">01 — Logotyp</p>
       <div className="mt-1.5 grid grid-cols-3 gap-1.5">
         <div className="flex h-10 items-center justify-center rounded border border-line bg-cream-dim">
-          <span className="font-display text-xs font-bold text-ink">
+          <span className="text-center font-display text-[10px] font-bold text-ink sm:text-xs">
             AbstractArt<span className="text-ember">.</span>
           </span>
         </div>

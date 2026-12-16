@@ -23,7 +23,7 @@ export default function RealisationDetail({ realisation }: { realisation: Realis
       <Navbar />
 
       <section className="bg-glow-top bg-size-[auto,256px_256px] relative bg-cream pt-[calc(var(--header-height,96px)+3rem)] pb-16 md:pb-24">
-        <div className="mx-auto w-full max-w-6xl px-6">
+        <div className="mx-auto w-full max-w-6xl px-6 wrap-anywhere">
           <TextLink
             href="/realisations"
             hoverClassName="text-ember"
@@ -54,7 +54,7 @@ export default function RealisationDetail({ realisation }: { realisation: Realis
 
           <EditorialGallery files={realisation.gallery} title={realisation.title} />
 
-          <dl className="m-0 mt-12 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-8 gap-y-6">
+          <dl className="m-0 mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-x-8 gap-y-6">
             {meta.map(({ label, value }) => (
               <div key={label} className="flex flex-col gap-2 border-t border-ink/30 pt-3.5">
                 <dt className="font-mono text-[11px] uppercase tracking-[0.2em] text-stone">{label}</dt>
@@ -63,7 +63,7 @@ export default function RealisationDetail({ realisation }: { realisation: Realis
             ))}
           </dl>
 
-          <div className="mt-12 flex flex-col items-start gap-4 sm:flex-row">
+          <div className="mt-12 flex flex-wrap items-start gap-4">
             {realisation.url && (
               <Button href={realisation.url} target="_blank" rel="noopener noreferrer" variant="ink">
                 Zobacz na żywo
